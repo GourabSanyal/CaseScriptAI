@@ -42,18 +42,18 @@
 
 | ID | Item | Status | Complete in | Notes |
 |---|---|---|---|---|
-| **S0.W** | WebRTC SFU bake-off (internet + server record path) | TODO | **Slice S0** | Candidates: Cloudflare Calls vs LiveKit vs mediasoup + recording bot. STUN-only disqualified for server record. |
-| **S0.R** | Server record → object storage redirect | TODO | **Slice S0** | Metrics: connect/disconnect, A/V quality, record finalize latency, Postgres row written. |
-| **C2.SFU** | Product SFU choice locked | GATED | **Slice C2** | Unblock after S0.W winner documented in `spikes/`. |
+| **S0.W** | WebRTC SFU bake-off (internet + server record path) | DONE | **Slice S0** | Winner: LiveKit Cloud (`spikes/webrtc-record/decision.md`). |
+| **S0.R** | Server record → object storage redirect | DONE | **Slice S0** | LiveKit `RoomCompositeEgress` audio-only OGG → S3/R2 → Postgres (`spikes/webrtc-record/decision.md`). |
+| **C2.SFU** | Product SFU choice locked | TODO | **Slice C2** | Unlocked by S0.W/S0.R: LiveKit Cloud behind `RealtimeProvider`. |
 
 ### Gate: `SPIKE_STT_LLM` (Slice S0 / C4–C5)
 
 | ID | Item | Status | Complete in | Notes |
 |---|---|---|---|---|
-| **S0.S** | Free-tier STT bake-off (same audio fixtures) | TODO | **Slice S0** | Outside app; decision matrix → `SttProvider` winner. |
-| **S0.L** | Free-tier LLM bake-off (structured note accuracy) | TODO | **Slice S0** | Outside app; JSON schema + rubric; no LangChain. |
-| **C4.STT** | Production adapter wired to winner | GATED | **Slice C4** | After S0.S. |
-| **C5.LLM** | Production adapter wired to winner | GATED | **Slice C5** | After S0.L. |
+| **S0.S** | Free-tier STT bake-off (same audio fixtures) | DONE | **Slice S0** | Winner: Groq Whisper `whisper-large-v3-turbo` (`spikes/stt-free-tier/decision.md`). |
+| **S0.L** | Free-tier LLM bake-off (structured note accuracy) | DONE | **Slice S0** | Winner: Groq Llama 3.3 70B Versatile, no LangChain (`spikes/llm-free-tier/decision.md`). |
+| **C4.STT** | Production adapter wired to winner | TODO | **Slice C4** | Unlocked by S0.S: Groq Whisper behind `SttProvider`. |
+| **C5.LLM** | Production adapter wired to winner | TODO | **Slice C5** | Unlocked by S0.L: Groq Llama 3.3 70B behind `LlmProvider`. |
 
 ### Gate: India / compliance (post-MVP hardening)
 
@@ -100,14 +100,14 @@
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| S0.1 | Spike repo/folder layout + decision-matrix template (metrics, pass/fail) | TODO | | |
-| S0.2 | WebRTC internet call harness (2 clients) — connect/disconnect timings | TODO | | |
-| S0.3 | Server-side recording path spike (SFU egress or recording bot) | TODO | | |
-| S0.4 | Record redirect → object storage → write session/job row to Postgres | TODO | | |
-| S0.5 | Concurrent load simulation (~10 rooms) + 1 real RN↔RN quality check | TODO | | |
-| S0.6 | STT free-tier bake-off on fixed audio fixtures (WER / qualitative rubric) | TODO | | |
-| S0.7 | LLM free-tier bake-off on fixed transcripts → structured JSON score sheet | TODO | | |
-| S0.8 | Publish spike decision records (winner + reject reasons); unlock gated slices | TODO | | |
+| S0.1 | Spike repo/folder layout + decision-matrix template (metrics, pass/fail) | DONE | [`spikes/s0-layout.test.mjs`](../spikes/s0-layout.test.mjs) | [`spikes/README.md`](../spikes/README.md), [`spikes/decision-matrix.template.md`](../spikes/decision-matrix.template.md) |
+| S0.2 | WebRTC internet call harness (2 clients) — connect/disconnect timings | DONE | [`spikes/webrtc-record/call-harness.test.mjs`](../spikes/webrtc-record/call-harness.test.mjs) | [`spikes/webrtc-record/call-harness.mjs`](../spikes/webrtc-record/call-harness.mjs) |
+| S0.3 | Server-side recording path spike (SFU egress or recording bot) | DONE | [`spikes/webrtc-record/egress-record.test.mjs`](../spikes/webrtc-record/egress-record.test.mjs) | [`spikes/webrtc-record/egress-record.mjs`](../spikes/webrtc-record/egress-record.mjs) |
+| S0.4 | Record redirect → object storage → write session/job row to Postgres | DONE | [`spikes/webrtc-record/record-to-db.test.mjs`](../spikes/webrtc-record/record-to-db.test.mjs) | [`spikes/webrtc-record/record-to-db.mjs`](../spikes/webrtc-record/record-to-db.mjs) |
+| S0.5 | Concurrent load simulation (~10 rooms) + 1 real RN↔RN quality check | DONE | [`spikes/webrtc-record/load-sim.test.mjs`](../spikes/webrtc-record/load-sim.test.mjs) | [`spikes/webrtc-record/load-sim.mjs`](../spikes/webrtc-record/load-sim.mjs), [`spikes/webrtc-record/rn-quality-checklist.md`](../spikes/webrtc-record/rn-quality-checklist.md) |
+| S0.6 | STT free-tier bake-off on fixed audio fixtures (WER / qualitative rubric) | DONE | [`spikes/stt-free-tier/stt-bakeoff.test.mjs`](../spikes/stt-free-tier/stt-bakeoff.test.mjs) | [`spikes/stt-free-tier/stt-bakeoff.mjs`](../spikes/stt-free-tier/stt-bakeoff.mjs) |
+| S0.7 | LLM free-tier bake-off on fixed transcripts → structured JSON score sheet | DONE | [`spikes/llm-free-tier/llm-bakeoff.test.mjs`](../spikes/llm-free-tier/llm-bakeoff.test.mjs) | [`spikes/llm-free-tier/llm-bakeoff.mjs`](../spikes/llm-free-tier/llm-bakeoff.mjs) |
+| S0.8 | Publish spike decision records (winner + reject reasons); unlock gated slices | DONE | [`spikes/s0-decisions.test.mjs`](../spikes/s0-decisions.test.mjs) | [`spikes/webrtc-record/decision.md`](../spikes/webrtc-record/decision.md), [`spikes/stt-free-tier/decision.md`](../spikes/stt-free-tier/decision.md), [`spikes/llm-free-tier/decision.md`](../spikes/llm-free-tier/decision.md) |
 
 **Suggested hard gates (tune in grill):** connect p95 &lt; 3s; End→audio in storage &lt; 60s; fixture ~30 min audio → STT+LLM+Postgres row &lt; 5 min on free tier (best effort).
 
