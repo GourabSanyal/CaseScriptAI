@@ -48,7 +48,7 @@ Native WebRTC / call screens will **not** work fully in Expo Go; use dev client 
 ```
 apps/CaseScriptAI/src/     → Mobile (therapist + patient): app/ stores/ services/ …
 spikes/                    → Out-of-app bake-offs (WebRTC, STT, LLM); decision matrices
-# backend package          → API + workers (add when Slice C1/C3 start; TypeScript)
+apps/cloud-api/            → Cloud MVP backend API + workers (TypeScript)
 ```
 
 Mobile layering still follows [`PROJECT_RULES.md`](PROJECT_RULES.md) §4: `app/` → `stores/` → `services/` — screens never call native modules or cloud AI providers directly.
