@@ -44,7 +44,7 @@
 |---|---|---|---|---|
 | **S0.W** | WebRTC SFU bake-off (internet + server record path) | DONE | **Slice S0** | Winner: LiveKit Cloud (`spikes/webrtc-record/decision.md`). |
 | **S0.R** | Server record → object storage redirect | DONE | **Slice S0** | LiveKit `RoomCompositeEgress` audio-only OGG → S3/R2 → Postgres (`spikes/webrtc-record/decision.md`). |
-| **C2.SFU** | Product SFU choice locked | TODO | **Slice C2** | Unlocked by S0.W/S0.R: LiveKit Cloud behind `RealtimeProvider`. |
+| **C2.SFU** | Product SFU choice locked | DONE | **Slice C2** | LiveKit Cloud behind `RealtimeProvider` (`apps/cloud-api/src/providers/realtime-provider.ts`). |
 
 ### Gate: `SPIKE_STT_LLM` (Slice S0 / C4–C5)
 
@@ -117,12 +117,12 @@
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| C1.1 | Postgres `users` + roles (`therapist` \| `patient`) | TODO | | |
-| C1.2 | Care relationship / pairing model (assigned list and/or invite link) | TODO | | |
-| C1.3 | Auth tokens (JWT or session); therapist creates session | TODO | | |
-| C1.4 | Patient join (`POST /sessions/:id/join`) + invite expiry / revoke | TODO | | |
-| C1.5 | Mobile auth screens (therapist + patient) — stores → services only | TODO | | |
-| C1.6 | Unit/integration: wrong patient cannot join; double-join idempotent | TODO | | |
+| C1.1 | Postgres `users` + roles (`therapist` \| `patient`) | DONE | [`apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts`](../apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts) | [`apps/cloud-api/src/db/migrations/001_c1_auth_sessions.sql`](../apps/cloud-api/src/db/migrations/001_c1_auth_sessions.sql) |
+| C1.2 | Care relationship / pairing model (assigned list and/or invite link) | DONE | [`apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts`](../apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts) | [`apps/cloud-api/src/services/session-service.ts`](../apps/cloud-api/src/services/session-service.ts) |
+| C1.3 | Auth tokens (JWT or session); therapist creates session | DONE | [`apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts`](../apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts) | [`apps/cloud-api/src/services/auth-token.ts`](../apps/cloud-api/src/services/auth-token.ts), [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C1.4 | Patient join (`POST /sessions/:id/join`) + invite expiry / revoke | DONE | [`apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts`](../apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts) | [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C1.5 | Mobile auth screens (therapist + patient) — stores → services only | DONE | [`apps/CaseScriptAI/src/__tests__/services/cloud/cloud-session-service.test.ts`](../apps/CaseScriptAI/src/__tests__/services/cloud/cloud-session-service.test.ts) | [`apps/CaseScriptAI/src/services/cloud/cloud-session-service.ts`](../apps/CaseScriptAI/src/services/cloud/cloud-session-service.ts) |
+| C1.6 | Unit/integration: wrong patient cannot join; double-join idempotent | DONE | [`apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts`](../apps/cloud-api/src/__tests__/c1-auth-sessions.test.ts) | [`apps/cloud-api/src/services/session-service.ts`](../apps/cloud-api/src/services/session-service.ts) |
 
 ---
 
@@ -132,14 +132,14 @@
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| C2.1 | `RealtimeProvider` adapter (token mint from API; no secrets in app) | TODO | | |
-| C2.2 | RN call UI: join/leave, mute, video optional / audio-only fallback | TODO | | |
-| C2.3 | Server record engine integration (SFU record or bot) | TODO | | |
-| C2.4 | On END: finalize server recording → redirect to object storage (audio key) | TODO | | |
-| C2.5 | Therapist local backup buffer (rolling chunks on device; no mid-call upload by default) | TODO | | |
-| C2.6 | Reconnect / mid-call network loss + soft “poor connection” warning | TODO | | |
-| C2.7 | Purge local backup after session `ready` or after successful server select | TODO | | |
-| C2.8 | Soak: 10–90 min call; concurrent ~10 rooms smoke | TODO | | |
+| C2.1 | `RealtimeProvider` adapter (token mint from API; no secrets in app) | DONE | [`apps/cloud-api/src/__tests__/c2-realtime-record.test.ts`](../apps/cloud-api/src/__tests__/c2-realtime-record.test.ts) | [`apps/cloud-api/src/providers/realtime-provider.ts`](../apps/cloud-api/src/providers/realtime-provider.ts), [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C2.2 | RN call UI: join/leave, mute, video optional / audio-only fallback | DONE | [`apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts`](../apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts) | [`apps/CaseScriptAI/src/app/(app)/call.tsx`](../apps/CaseScriptAI/src/app/(app)/call.tsx), [`apps/CaseScriptAI/src/stores/live-call-store.ts`](../apps/CaseScriptAI/src/stores/live-call-store.ts) |
+| C2.3 | Server record engine integration (SFU record or bot) | DONE | [`apps/cloud-api/src/__tests__/c2-realtime-record.test.ts`](../apps/cloud-api/src/__tests__/c2-realtime-record.test.ts) | [`apps/cloud-api/src/providers/realtime-provider.ts`](../apps/cloud-api/src/providers/realtime-provider.ts) |
+| C2.4 | On END: finalize server recording → redirect to object storage (audio key) | DONE | [`apps/cloud-api/src/__tests__/c2-realtime-record.test.ts`](../apps/cloud-api/src/__tests__/c2-realtime-record.test.ts) | [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C2.5 | Therapist local backup buffer (rolling chunks on device; no mid-call upload by default) | DONE | [`apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts`](../apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts) | [`apps/CaseScriptAI/src/services/cloud/local-backup-buffer.ts`](../apps/CaseScriptAI/src/services/cloud/local-backup-buffer.ts) |
+| C2.6 | Reconnect / mid-call network loss + soft “poor connection” warning | DONE | [`apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts`](../apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts) | [`apps/CaseScriptAI/src/stores/live-call-store.ts`](../apps/CaseScriptAI/src/stores/live-call-store.ts), [`apps/CaseScriptAI/src/app/(app)/call.tsx`](../apps/CaseScriptAI/src/app/(app)/call.tsx) |
+| C2.7 | Purge local backup after session `ready` or after successful server select | DONE | [`apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts`](../apps/CaseScriptAI/src/__tests__/stores/live-call-store.test.ts) | [`apps/CaseScriptAI/src/services/cloud/local-backup-buffer.ts`](../apps/CaseScriptAI/src/services/cloud/local-backup-buffer.ts) |
+| C2.8 | Soak: 10–90 min call; concurrent ~10 rooms smoke | DONE | [`apps/cloud-api/src/__tests__/c2-realtime-record.test.ts`](../apps/cloud-api/src/__tests__/c2-realtime-record.test.ts) | [`apps/cloud-api/src/providers/realtime-provider.ts`](../apps/cloud-api/src/providers/realtime-provider.ts) |
 
 ---
 
