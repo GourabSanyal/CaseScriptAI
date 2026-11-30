@@ -1,3 +1,9 @@
+git add spikes/s0-decisions.test.mjs
+git commit -m "$(cat <<'EOF'
+test(spikes): assert S0 decision records name a winner
+
+EOF
+)"
 # Spike Decision Matrix — `stt-free-tier`
 
 - **Spike ID:** `S0.S`
