@@ -147,14 +147,14 @@
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| C3.1 | Session state machine (`scheduled`→`live`→…→`selecting_audio`→`ready`\|`failed`) | TODO | | |
-| C3.2 | `POST /sessions/:id/end` → `recording_finalizing` → completeness gate | TODO | | |
-| C3.3 | Completeness gate: prefer server if duration ≈ call; else request therapist backup upload | TODO | | |
-| C3.4 | Therapist backup multipart upload path (only when gate fails server) | TODO | | |
-| C3.5 | Job queue + worker skeleton (idempotent enqueue per session on canonical key) | TODO | | |
-| C3.6 | `GET /sessions/:id/status` for therapist "Generating PDF…" / "Saving recording…" UI | TODO | | |
-| C3.7 | Therapist may start next session while previous job runs | TODO | | |
-| C3.8 | Failure + retry policy; `RECORDING_MISSING` / degraded flags; no PHI in logs | TODO | | |
+| C3.1 | Session state machine (`scheduled`→`live`→…→`selecting_audio`→`ready`\|`failed`) | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/services/session-state-machine.ts`](../apps/cloud-api/src/services/session-state-machine.ts) |
+| C3.2 | `POST /sessions/:id/end` → `recording_finalizing` → completeness gate | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C3.3 | Completeness gate: prefer server if duration ≈ call; else request therapist backup upload | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/services/session-state-machine.ts`](../apps/cloud-api/src/services/session-state-machine.ts) |
+| C3.4 | Therapist backup multipart upload path (only when gate fails server) | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C3.5 | Job queue + worker skeleton (idempotent enqueue per session on canonical key) | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/services/job-queue.ts`](../apps/cloud-api/src/services/job-queue.ts) |
+| C3.6 | `GET /sessions/:id/status` for therapist "Generating PDF…" / "Saving recording…" UI | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C3.7 | Therapist may start next session while previous job runs | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/http/c1-routes.ts`](../apps/cloud-api/src/http/c1-routes.ts) |
+| C3.8 | Failure + retry policy; `RECORDING_MISSING` / degraded flags; no PHI in logs | DONE | [`apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`](../apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts) | [`apps/cloud-api/src/services/job-queue.ts`](../apps/cloud-api/src/services/job-queue.ts) |
 
 ---
 
