@@ -1,6 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { verifyAuthToken } from '../services/auth-token.js';
 import { InMemorySessionStore } from '../services/session-service.js';
+import { IdempotentJobQueue } from '../services/job-queue.js';
+import { evaluateCompletenessGate, statusUiLabel } from '../services/session-state-machine.js';
 import type { RealtimeProvider } from '../providers/realtime-provider.js';
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -25,8 +27,10 @@ export function createCloudServer(opts: {
   jwtSecret: string;
   store?: InMemorySessionStore;
   realtime?: RealtimeProvider;
+  queue?: IdempotentJobQueue;
 }) {
   const store = opts.store ?? new InMemorySessionStore();
+  const queue = opts.queue ?? new IdempotentJobQueue();
 
   return createServer(async (req, res) => {
     const method = req.method ?? 'GET';
@@ -102,12 +106,62 @@ export function createCloudServer(opts: {
       if (claims.role !== 'therapist') return sendJson(res, 403, { error: 'forbidden_role' });
       const access = store.getSessionForParticipant(endMatch[1], claims.sub);
       if (!access.ok) return sendJson(res, access.status, { error: access.code });
+      const body = await readJson(req);
       const objectKey = access.data.audioObjectKey ?? `recordings/${access.data.id}.ogg`;
       if (opts.realtime && access.data.egressId) {
         await opts.realtime.stopRecording({ egressId: access.data.egressId, objectKey });
       }
-      const finalized = store.markFinalized(access.data.id, objectKey);
-      return sendJson(res, 200, { session: finalized, audioObjectKey: objectKey });
+      const callDurationSec = typeof body.callDurationSec === 'number' ? body.callDurationSec : 60;
+      const serverDurationSec =
+        typeof body.serverDurationSec === 'number' ? body.serverDurationSec : callDurationSec;
+      const hasTherapistBackup = body.hasTherapistBackup === true;
+
+      const gate = evaluateCompletenessGate({
+        callDurationSec,
+        serverObjectKey: serverDurationSec > 0 ? objectKey : null,
+        serverDurationSec,
+        hasTherapistBackup,
+      });
+
+      if (gate.decision === 'use_server') {
+        const finalized = store.markFinalized(access.data.id, gate.canonicalKey);
+        queue.enqueue(access.data.id, gate.canonicalKey);
+        return sendJson(res, 200, { session: finalized, audioObjectKey: gate.canonicalKey, gate });
+      }
+      if (gate.decision === 'need_backup') {
+        const pending = store.markNeedsBackup(access.data.id);
+        return sendJson(res, 202, { session: pending, gate });
+      }
+      const failed = store.markFailed(access.data.id, gate.reason);
+      return sendJson(res, 200, { session: failed, gate });
+    }
+
+    const backupMatch = /^\/sessions\/([^/]+)\/backup-upload$/.exec(url.pathname);
+    if (method === 'POST' && backupMatch) {
+      if (claims.role !== 'therapist') return sendJson(res, 403, { error: 'forbidden_role' });
+      const access = store.getSessionForParticipant(backupMatch[1], claims.sub);
+      if (!access.ok) return sendJson(res, access.status, { error: access.code });
+      if (!access.data.needsBackupUpload) {
+        return sendJson(res, 409, { error: 'backup_not_requested' });
+      }
+      const backupKey = `recordings/${access.data.id}-backup.m4a`;
+      const finalized = store.markFinalized(access.data.id, backupKey);
+      queue.enqueue(access.data.id, backupKey);
+      return sendJson(res, 200, { session: finalized, audioObjectKey: backupKey });
+    }
+
+    const statusMatch = /^\/sessions\/([^/]+)\/status$/.exec(url.pathname);
+    if (method === 'GET' && statusMatch) {
+      const access = store.getSessionForParticipant(statusMatch[1], claims.sub);
+      if (!access.ok) return sendJson(res, access.status, { error: access.code });
+      return sendJson(res, 200, {
+        sessionId: access.data.id,
+        status: access.data.status,
+        uiLabel: statusUiLabel(access.data.status),
+        needsBackupUpload: access.data.needsBackupUpload,
+        failureCode: access.data.failureCode,
+        job: queue.get(access.data.id),
+      });
     }
 
     return sendJson(res, 404, { error: 'not_found' });
