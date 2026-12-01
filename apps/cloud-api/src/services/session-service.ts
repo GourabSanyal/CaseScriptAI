@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { UserRole } from './auth-token.js';
+import type { SessionStatus } from './session-state-machine.js';
 
 export interface CloudUser {
   id: string;
@@ -11,7 +12,7 @@ export interface CloudSession {
   id: string;
   therapistId: string;
   patientId: string | null;
-  status: 'scheduled' | 'live' | 'recording_finalizing' | 'queued';
+  status: SessionStatus;
   inviteCode: string;
   assignedPatientId: string | null;
   inviteExpiresAt: number;
@@ -19,6 +20,8 @@ export interface CloudSession {
   joinedAt: number | null;
   egressId: string | null;
   audioObjectKey: string | null;
+  needsBackupUpload: boolean;
+  failureCode: string | null;
 }
 
 export type ServiceErrorCode =
@@ -74,6 +77,8 @@ export class InMemorySessionStore {
       joinedAt: null,
       egressId: null,
       audioObjectKey: null,
+      needsBackupUpload: false,
+      failureCode: null,
     };
     if (session.assignedPatientId) {
       this.assignPatient(session.therapistId, session.assignedPatientId);
@@ -160,7 +165,25 @@ export class InMemorySessionStore {
     const session = this.sessions.get(sessionId);
     if (!session) return null;
     session.audioObjectKey = objectKey;
+    session.needsBackupUpload = false;
+    session.failureCode = null;
     session.status = 'queued';
+    return session;
+  }
+
+  markNeedsBackup(sessionId: string): CloudSession | null {
+    const session = this.sessions.get(sessionId);
+    if (!session) return null;
+    session.status = 'selecting_audio';
+    session.needsBackupUpload = true;
+    return session;
+  }
+
+  markFailed(sessionId: string, reasonCode: string): CloudSession | null {
+    const session = this.sessions.get(sessionId);
+    if (!session) return null;
+    session.status = 'failed';
+    session.failureCode = reasonCode;
     return session;
   }
 }
