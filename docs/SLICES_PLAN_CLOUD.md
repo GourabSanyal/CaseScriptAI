@@ -52,7 +52,7 @@
 |---|---|---|---|---|
 | **S0.S** | Free-tier STT bake-off (same audio fixtures) | DONE | **Slice S0** | Winner: Groq Whisper `whisper-large-v3-turbo` (`spikes/stt-free-tier/decision.md`). |
 | **S0.L** | Free-tier LLM bake-off (structured note accuracy) | DONE | **Slice S0** | Winner: Groq Llama 3.3 70B Versatile, no LangChain (`spikes/llm-free-tier/decision.md`). |
-| **C4.STT** | Production adapter wired to winner | TODO | **Slice C4** | Unlocked by S0.S: Groq Whisper behind `SttProvider`. |
+| **C4.STT** | Production adapter wired to winner | DONE | **Slice C4** | Groq Whisper behind `SttProvider` (`apps/cloud-api/src/providers/stt-provider.ts`). |
 | **C5.LLM** | Production adapter wired to winner | TODO | **Slice C5** | Unlocked by S0.L: Groq Llama 3.3 70B behind `LlmProvider`. |
 
 ### Gate: India / compliance (post-MVP hardening)
@@ -164,12 +164,12 @@
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| C4.1 | `SttProvider` port + env-selected free-tier adapter | TODO | | |
-| C4.2 | Worker: pull audio from object storage → STT → transcript segments | TODO | | |
-| C4.3 | Persist transcript to Postgres (+ optional transcript object backup) | TODO | | |
-| C4.4 | Long audio strategy (chunk / concatenate) for 90 min sessions | TODO | | |
-| C4.5 | Retry/backoff on rate limit; mark session `failed` after policy | TODO | | |
-| C4.6 | Unit tests with mocked provider; fixture integration on spike corpus | TODO | | |
+| C4.1 | `SttProvider` port + env-selected free-tier adapter | DONE | [`apps/cloud-api/src/__tests__/c4-stt-worker.test.ts`](../apps/cloud-api/src/__tests__/c4-stt-worker.test.ts) | [`apps/cloud-api/src/providers/stt-provider.ts`](../apps/cloud-api/src/providers/stt-provider.ts) |
+| C4.2 | Worker: pull audio from object storage → STT → transcript segments | DONE | [`apps/cloud-api/src/__tests__/c4-stt-worker.test.ts`](../apps/cloud-api/src/__tests__/c4-stt-worker.test.ts) | [`apps/cloud-api/src/workers/stt-worker.ts`](../apps/cloud-api/src/workers/stt-worker.ts) |
+| C4.3 | Persist transcript to Postgres (+ optional transcript object backup) | DONE | [`apps/cloud-api/src/__tests__/c4-stt-worker.test.ts`](../apps/cloud-api/src/__tests__/c4-stt-worker.test.ts) | [`apps/cloud-api/src/db/migrations/002_c4_transcripts.sql`](../apps/cloud-api/src/db/migrations/002_c4_transcripts.sql) |
+| C4.4 | Long audio strategy (chunk / concatenate) for 90 min sessions | DONE | [`apps/cloud-api/src/__tests__/c4-stt-worker.test.ts`](../apps/cloud-api/src/__tests__/c4-stt-worker.test.ts) | [`apps/cloud-api/src/workers/stt-worker.ts`](../apps/cloud-api/src/workers/stt-worker.ts) |
+| C4.5 | Retry/backoff on rate limit; mark session `failed` after policy | DONE | [`apps/cloud-api/src/__tests__/c4-stt-worker.test.ts`](../apps/cloud-api/src/__tests__/c4-stt-worker.test.ts) | [`apps/cloud-api/src/workers/stt-worker.ts`](../apps/cloud-api/src/workers/stt-worker.ts) |
+| C4.6 | Unit tests with mocked provider; fixture integration on spike corpus | DONE | [`apps/cloud-api/src/__tests__/c4-stt-worker.test.ts`](../apps/cloud-api/src/__tests__/c4-stt-worker.test.ts) | [`apps/cloud-api/src/providers/stt-provider.ts`](../apps/cloud-api/src/providers/stt-provider.ts), [`apps/cloud-api/src/workers/stt-worker.ts`](../apps/cloud-api/src/workers/stt-worker.ts) |
 
 ---
 
