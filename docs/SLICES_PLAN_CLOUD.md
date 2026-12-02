@@ -53,7 +53,7 @@
 | **S0.S** | Free-tier STT bake-off (same audio fixtures) | DONE | **Slice S0** | Winner: Groq Whisper `whisper-large-v3-turbo` (`spikes/stt-free-tier/decision.md`). |
 | **S0.L** | Free-tier LLM bake-off (structured note accuracy) | DONE | **Slice S0** | Winner: Groq Llama 3.3 70B Versatile, no LangChain (`spikes/llm-free-tier/decision.md`). |
 | **C4.STT** | Production adapter wired to winner | DONE | **Slice C4** | Groq Whisper behind `SttProvider` (`apps/cloud-api/src/providers/stt-provider.ts`). |
-| **C5.LLM** | Production adapter wired to winner | TODO | **Slice C5** | Unlocked by S0.L: Groq Llama 3.3 70B behind `LlmProvider`. |
+| **C5.LLM** | Production adapter wired to winner | DONE | **Slice C5** | Groq Llama 3.3 70B behind `LlmProvider` (`apps/cloud-api/src/providers/llm-provider.ts`). |
 
 ### Gate: India / compliance (post-MVP hardening)
 
@@ -179,12 +179,12 @@
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| C5.1 | `LlmProvider` port + env-selected free-tier adapter | TODO | | |
-| C5.2 | Prompt + JSON schema for structured clinical note (reuse/adapt on-device SOAP ideas) | TODO | | |
-| C5.3 | `validateStructuredNote` before persist/display | TODO | | |
-| C5.4 | Long-transcript strategy (map-reduce / sectioned summarize → final note) | TODO | | |
-| C5.5 | Persist SOAP/structured JSON to Postgres | TODO | | |
-| C5.6 | Unit tests: invalid JSON retry; empty sections; hallucination guards | TODO | | |
+| C5.1 | `LlmProvider` port + env-selected free-tier adapter | DONE | [`apps/cloud-api/src/__tests__/c5-llm-worker.test.ts`](../apps/cloud-api/src/__tests__/c5-llm-worker.test.ts) | [`apps/cloud-api/src/providers/llm-provider.ts`](../apps/cloud-api/src/providers/llm-provider.ts) |
+| C5.2 | Prompt + JSON schema for structured clinical note (reuse/adapt on-device SOAP ideas) | DONE | [`apps/cloud-api/src/__tests__/c5-llm-worker.test.ts`](../apps/cloud-api/src/__tests__/c5-llm-worker.test.ts) | [`apps/cloud-api/src/services/soap-prompt.ts`](../apps/cloud-api/src/services/soap-prompt.ts) |
+| C5.3 | `validateStructuredNote` before persist/display | DONE | [`apps/cloud-api/src/__tests__/c5-llm-worker.test.ts`](../apps/cloud-api/src/__tests__/c5-llm-worker.test.ts) | [`apps/cloud-api/src/services/validate-structured-note.ts`](../apps/cloud-api/src/services/validate-structured-note.ts) |
+| C5.4 | Long-transcript strategy (map-reduce / sectioned summarize → final note) | DONE | [`apps/cloud-api/src/__tests__/c5-llm-worker.test.ts`](../apps/cloud-api/src/__tests__/c5-llm-worker.test.ts) | [`apps/cloud-api/src/workers/llm-worker.ts`](../apps/cloud-api/src/workers/llm-worker.ts) |
+| C5.5 | Persist SOAP/structured JSON to Postgres | DONE | [`apps/cloud-api/src/__tests__/c5-llm-worker.test.ts`](../apps/cloud-api/src/__tests__/c5-llm-worker.test.ts) | [`apps/cloud-api/src/db/migrations/003_c5_notes.sql`](../apps/cloud-api/src/db/migrations/003_c5_notes.sql) |
+| C5.6 | Unit tests: invalid JSON retry; empty sections; hallucination guards | DONE | [`apps/cloud-api/src/__tests__/c5-llm-worker.test.ts`](../apps/cloud-api/src/__tests__/c5-llm-worker.test.ts) | [`apps/cloud-api/src/services/validate-structured-note.ts`](../apps/cloud-api/src/services/validate-structured-note.ts), [`apps/cloud-api/src/workers/llm-worker.ts`](../apps/cloud-api/src/workers/llm-worker.ts) |
 
 ---
 
