@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { verifyAuthToken } from '../services/auth-token.js';
+import { signAuthToken, verifyAuthToken } from '../services/auth-token.js';
 import { InMemorySessionStore } from '../services/session-service.js';
 import { IdempotentJobQueue } from '../services/job-queue.js';
 import { evaluateCompletenessGate, statusUiLabel } from '../services/session-state-machine.js';
@@ -23,11 +23,16 @@ function bearerToken(req: IncomingMessage): string | null {
   return raw.slice(7).trim();
 }
 
+const DEV_LOGIN_TTL_SEC = 8 * 60 * 60;
+const USER_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
+
 export function createCloudServer(opts: {
   jwtSecret: string;
   store?: InMemorySessionStore;
   realtime?: RealtimeProvider;
   queue?: IdempotentJobQueue;
+  /** Dev/test-only identity shortcut. Must stay off in production (no Clerk yet). */
+  devLogin?: boolean;
 }) {
   const store = opts.store ?? new InMemorySessionStore();
   const queue = opts.queue ?? new IdempotentJobQueue();
@@ -40,9 +45,43 @@ export function createCloudServer(opts: {
       return sendJson(res, 200, { ok: true });
     }
 
+    if (method === 'POST' && url.pathname === '/dev/login') {
+      if (!opts.devLogin) return sendJson(res, 404, { error: 'not_found' });
+      const body = await readJson(req);
+      const role = body.role;
+      const userId = body.userId;
+      if ((role !== 'therapist' && role !== 'patient') || typeof userId !== 'string' || !USER_ID_PATTERN.test(userId)) {
+        return sendJson(res, 400, { error: 'invalid_login' });
+      }
+      const displayName =
+        typeof body.displayName === 'string' && body.displayName.trim()
+          ? body.displayName.trim().slice(0, 64)
+          : userId;
+      store.upsertUser({ id: userId, role, displayName });
+      const token = signAuthToken({ sub: userId, role }, opts.jwtSecret, DEV_LOGIN_TTL_SEC);
+      return sendJson(res, 200, { token, role, userId });
+    }
+
     const token = bearerToken(req);
     const claims = token ? verifyAuthToken(token, opts.jwtSecret) : null;
     if (!claims) return sendJson(res, 401, { error: 'unauthorized' });
+
+    if (method === 'POST' && url.pathname === '/invites/redeem') {
+      if (claims.role !== 'patient') return sendJson(res, 403, { error: 'forbidden_role' });
+      const body = await readJson(req);
+      const code = typeof body.inviteCode === 'string' ? body.inviteCode.trim().toUpperCase() : '';
+      const found = code ? store.findSessionByInviteCode(code) : null;
+      if (!found) return sendJson(res, 404, { error: 'invite_not_found' });
+      const result = store.joinSession({
+        sessionId: found.id,
+        patientId: claims.sub,
+        role: claims.role,
+        inviteCode: code,
+      });
+      return result.ok
+        ? sendJson(res, 200, result.data)
+        : sendJson(res, result.status, { error: result.code });
+    }
 
     if (method === 'POST' && url.pathname === '/sessions') {
       const body = await readJson(req);

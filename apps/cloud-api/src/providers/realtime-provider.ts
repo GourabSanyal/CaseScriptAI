@@ -72,12 +72,28 @@ export class LiveKitRealtimeProvider implements RealtimeProvider {
     return { url: this.cfg.url, room, token: `${header}.${payload}.${sig}`, identity };
   }
 
+  /** Egress Twirp calls require a roomRecord grant (not roomJoin). */
+  private mintEgressToken(): string {
+    const now = Math.floor(Date.now() / 1000);
+    const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+    const payload = b64url(
+      JSON.stringify({
+        iss: this.cfg.apiKey,
+        sub: 'egress',
+        nbf: now,
+        exp: now + 600,
+        video: { roomRecord: true },
+      }),
+    );
+    const sig = createHmac('sha256', this.cfg.apiSecret)
+      .update(`${header}.${payload}`)
+      .digest('base64url');
+    return `${header}.${payload}.${sig}`;
+  }
+
   async startRecording(input: { sessionId: string; objectKey: string }): Promise<RecordingStartResult> {
-    const { token, room } = this.mintRoomToken({
-      sessionId: input.sessionId,
-      userId: 'egress',
-      role: 'therapist',
-    });
+    const room = `room_${input.sessionId}`;
+    const token = this.mintEgressToken();
     const res = await this.fetchFn(`${this.cfg.url}/twirp/livekit.Egress/StartRoomCompositeEgress`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -105,11 +121,7 @@ export class LiveKitRealtimeProvider implements RealtimeProvider {
   }
 
   async stopRecording(input: { egressId: string; objectKey: string }): Promise<RecordingStopResult> {
-    const { token } = this.mintRoomToken({
-      sessionId: input.egressId,
-      userId: 'egress',
-      role: 'therapist',
-    });
+    const token = this.mintEgressToken();
     const res = await this.fetchFn(`${this.cfg.url}/twirp/livekit.Egress/StopEgress`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -123,4 +135,42 @@ export class LiveKitRealtimeProvider implements RealtimeProvider {
       status: body.status ?? 'EGRESS_COMPLETE',
     };
   }
+}
+
+const REQUIRED_LIVEKIT_ENV = ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'] as const;
+const REQUIRED_S3_ENV = [
+  'RECORDING_S3_ACCESS_KEY',
+  'RECORDING_S3_SECRET_KEY',
+  'RECORDING_S3_REGION',
+  'RECORDING_S3_BUCKET',
+  'RECORDING_S3_ENDPOINT',
+] as const;
+
+/**
+ * Builds the LiveKit adapter from env. Returns null when LiveKit is not configured at all
+ * (the API then answers realtime routes with 503). Throws when only part is configured,
+ * so a half-filled deploy fails loudly instead of silently skipping recording.
+ */
+export function realtimeFromEnv(
+  env: Record<string, string | undefined>,
+  fetchFn?: typeof fetch,
+): LiveKitRealtimeProvider | null {
+  const anySet = [...REQUIRED_LIVEKIT_ENV, ...REQUIRED_S3_ENV].some((k) => env[k]);
+  if (!anySet) return null;
+  for (const key of [...REQUIRED_LIVEKIT_ENV, ...REQUIRED_S3_ENV]) {
+    if (!env[key]) throw new Error(`${key} is required when LiveKit is configured`);
+  }
+  return new LiveKitRealtimeProvider({
+    url: env.LIVEKIT_URL!,
+    apiKey: env.LIVEKIT_API_KEY!,
+    apiSecret: env.LIVEKIT_API_SECRET!,
+    s3: {
+      accessKey: env.RECORDING_S3_ACCESS_KEY!,
+      secretKey: env.RECORDING_S3_SECRET_KEY!,
+      region: env.RECORDING_S3_REGION!,
+      bucket: env.RECORDING_S3_BUCKET!,
+      endpoint: env.RECORDING_S3_ENDPOINT!,
+    },
+    fetchFn,
+  });
 }

@@ -145,6 +145,14 @@ export class InMemorySessionStore {
     return { ok: true, data: { session, idempotent: false } };
   }
 
+  findSessionByInviteCode(inviteCode: string): CloudSession | null {
+    const code = inviteCode.trim().toUpperCase();
+    for (const session of this.sessions.values()) {
+      if (session.inviteCode === code) return session;
+    }
+    return null;
+  }
+
   getSessionForParticipant(sessionId: string, userId: string): ServiceResult<CloudSession> {
     const session = this.sessions.get(sessionId);
     if (!session) return { ok: false, code: 'session_not_found', status: 404 };
