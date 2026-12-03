@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useWakeDemoApi } from '@/hooks/use-wake-demo-api';
+import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
 import { useAuthStore } from '@/stores/auth-store';
 
 export default function WelcomeScreen() {
@@ -89,6 +90,17 @@ export default function WelcomeScreen() {
           Join a session with a code from your therapist
         </ThemedText>
       </Pressable>
+
+      {getCloudApiBaseUrl() ? (
+        <View style={styles.hint}>
+          <Pressable onPress={() => router.push('/cloud/therapist')} testID="cloud-entry-therapist">
+            <ThemedText type="linkPrimary">Cloud test: therapist</ThemedText>
+          </Pressable>
+          <Pressable onPress={() => router.push('/cloud/patient')} testID="cloud-entry-patient">
+            <ThemedText type="linkPrimary">Cloud test: patient</ThemedText>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={styles.hint}>
         <ThemedText type="labelSm" themeColor="textSecondary">

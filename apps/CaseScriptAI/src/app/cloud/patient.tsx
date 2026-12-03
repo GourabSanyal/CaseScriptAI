@@ -1,0 +1,95 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+
+import { AuthScreenShell } from '@/components/auth/auth-screen-shell';
+import { AuthTextField } from '@/components/auth/auth-text-field';
+import { GradientButton } from '@/components/gradient-button';
+import { ThemedText } from '@/components/themed-text';
+import { useTheme } from '@/hooks/use-theme';
+import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
+import { useCloudSessionStore } from '@/stores/cloud-session-store';
+import { useLiveCallStore } from '@/stores/live-call-store';
+
+export default function CloudPatientScreen() {
+  const theme = useTheme();
+  const baseUrl = getCloudApiBaseUrl();
+  const role = useCloudSessionStore((s) => s.role);
+  const token = useCloudSessionStore((s) => s.token);
+  const busy = useCloudSessionStore((s) => s.busy);
+  const lastError = useCloudSessionStore((s) => s.lastError);
+  const [userId, setUserId] = useState('patient-1');
+  const [inviteCode, setInviteCode] = useState('');
+  const callError = useLiveCallStore((s) => s.lastError);
+
+  if (!baseUrl) {
+    return (
+      <AuthScreenShell title="Cloud test" subtitle="Set EXPO_PUBLIC_CLOUD_API_URL to enable cloud test mode.">
+        <ThemedText type="labelSm" themeColor="textSecondary">Cloud API not configured.</ThemedText>
+      </AuthScreenShell>
+    );
+  }
+
+  const signedIn = role === 'patient' && token;
+
+  const onSignIn = async () => {
+    await useCloudSessionStore.getState().signIn({ baseUrl, role: 'patient', userId: userId.trim() });
+  };
+
+  const onJoin = async () => {
+    const redeemed = await useCloudSessionStore.getState().redeemInvite({ inviteCode });
+    if (!redeemed) return;
+    const { sessionId, token: authToken } = useCloudSessionStore.getState();
+    if (!sessionId || !authToken) return;
+    const ok = await useLiveCallStore
+      .getState()
+      .joinCall({ baseUrl, authToken, sessionId, role: 'patient' });
+    if (ok) router.replace('/cloud/call');
+  };
+
+  return (
+    <AuthScreenShell
+      title="Patient (cloud test)"
+      subtitle="Sign in (dev), then enter the code your therapist shared."
+      footer={
+        <GradientButton onPress={() => router.back()} testID="cloud-patient-back">
+          <ThemedText type="default" style={{ color: theme.onPrimary }}>Back</ThemedText>
+        </GradientButton>
+      }
+    >
+      {!signedIn ? (
+        <>
+          <AuthTextField
+            label="Patient user id"
+            testID="cloud-patient-user"
+            value={userId}
+            onChangeText={setUserId}
+            autoCapitalize="none"
+          />
+          <GradientButton onPress={onSignIn} disabled={busy} testID="cloud-patient-signin">
+            <ThemedText type="default" style={{ color: theme.onPrimary }}>Sign in (dev)</ThemedText>
+          </GradientButton>
+        </>
+      ) : (
+        <>
+          <AuthTextField
+            label="Invite code"
+            testID="cloud-patient-code"
+            value={inviteCode}
+            onChangeText={setInviteCode}
+            autoCapitalize="characters"
+            placeholder="8 characters"
+          />
+          <GradientButton onPress={onJoin} disabled={busy || inviteCode.trim().length < 6} testID="cloud-patient-join">
+            <ThemedText type="default" style={{ color: theme.onPrimary }}>Join call</ThemedText>
+          </GradientButton>
+        </>
+      )}
+
+      {lastError || callError ? (
+        <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="cloud-patient-error">
+          {lastError ?? callError}
+        </ThemedText>
+      ) : null}
+    </AuthScreenShell>
+  );
+}

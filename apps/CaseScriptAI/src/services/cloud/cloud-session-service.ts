@@ -67,3 +67,33 @@ export async function joinCloudSession(params: {
     return { success: false, error: 'network_error' };
   }
 }
+
+export interface RedeemInviteResponse {
+  session: CloudSessionDto;
+  idempotent: boolean;
+}
+
+/** Patient-side: exchange an invite code for the live session (cloud-api `POST /invites/redeem`). */
+export async function redeemInviteCode(params: {
+  baseUrl: string;
+  token: string;
+  inviteCode: string;
+  fetchFn?: typeof fetch;
+}): Promise<Result<RedeemInviteResponse>> {
+  const fn = params.fetchFn ?? fetch;
+  try {
+    const res = await fn(`${params.baseUrl.replace(/\/$/, '')}/invites/redeem`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ inviteCode: params.inviteCode.trim().toUpperCase() }),
+    });
+    if (!res.ok) return { success: false, error: `redeem_invite_failed_${res.status}` };
+    const data = (await res.json()) as RedeemInviteResponse;
+    return { success: true, data };
+  } catch {
+    return { success: false, error: 'network_error' };
+  }
+}
