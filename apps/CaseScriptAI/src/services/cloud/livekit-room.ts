@@ -1,7 +1,4 @@
-/**
- * LiveKit client wrapper. Native-only: importing this pulls in WebRTC, so keep it out of
- * Jest-tested modules. Screens/hooks call it; stores never do.
- */
+/** Native-only (WebRTC). Lazy-import from hooks/screens; never from stores or Jest-loaded modules. */
 import { AudioSession, registerGlobals } from '@livekit/react-native';
 import { ConnectionQuality, Room, RoomEvent } from 'livekit-client';
 

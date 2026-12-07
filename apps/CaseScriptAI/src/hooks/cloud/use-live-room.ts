@@ -3,10 +3,6 @@ import { useEffect, useRef } from 'react';
 import { useLiveCallStore } from '@/stores/live-call-store';
 import type { LiveRoomHandle } from '@/services/cloud/livekit-room';
 
-/**
- * Connects the LiveKit room for the current call token and keeps mic/camera
- * in sync with the call store. Disconnects on unmount.
- */
 export function useLiveRoom(): void {
   const roomToken = useLiveCallStore((s) => s.roomToken);
   const muted = useLiveCallStore((s) => s.muted);
@@ -18,7 +14,6 @@ export function useLiveRoom(): void {
     if (!roomToken) return;
     let cancelled = false;
     const run = async () => {
-      // Lazy import keeps WebRTC native code out of any module graph that doesn't render a call.
       const { connectLiveRoom } = await import('@/services/cloud/livekit-room');
       const handle = await connectLiveRoom({
         url: roomToken.url,
