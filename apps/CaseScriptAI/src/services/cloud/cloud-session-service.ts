@@ -73,7 +73,6 @@ export interface RedeemInviteResponse {
   idempotent: boolean;
 }
 
-/** Patient-side: exchange an invite code for the live session (cloud-api `POST /invites/redeem`). */
 export async function redeemInviteCode(params: {
   baseUrl: string;
   token: string;

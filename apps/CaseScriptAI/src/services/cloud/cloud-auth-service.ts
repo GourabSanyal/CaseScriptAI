@@ -6,10 +6,7 @@ export interface DevLoginResponse {
   userId: string;
 }
 
-/**
- * Dev-only identity shortcut against cloud-api `POST /dev/login`.
- * Replace with Clerk-issued tokens before any real patient data flows.
- */
+/** Dev-only. Replace with Clerk before any real patient data. */
 export async function devLogin(params: {
   baseUrl: string;
   role: 'therapist' | 'patient';
