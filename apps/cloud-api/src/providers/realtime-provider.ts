@@ -146,11 +146,7 @@ const REQUIRED_S3_ENV = [
   'RECORDING_S3_ENDPOINT',
 ] as const;
 
-/**
- * Builds the LiveKit adapter from env. Returns null when LiveKit is not configured at all
- * (the API then answers realtime routes with 503). Throws when only part is configured,
- * so a half-filled deploy fails loudly instead of silently skipping recording.
- */
+/** null = LiveKit off (realtime routes → 503). Throws if only partially configured. */
 export function realtimeFromEnv(
   env: Record<string, string | undefined>,
   fetchFn?: typeof fetch,

@@ -49,7 +49,6 @@ export function validateStructuredNote(raw: string | unknown): ValidateNoteResul
   };
 }
 
-/** Reject notes that invent concrete vitals not present in the transcript (light guard). */
 export function hasHallucinatedVitals(note: StructuredSoapNote, transcript: string): boolean {
   const vitalsPattern = /\b(\d{2,3}\/\d{2,3}|bp\s*\d|hr\s*\d|spo2\s*\d)/i;
   if (!vitalsPattern.test(note.objective) && !vitalsPattern.test(note.assessment)) return false;
