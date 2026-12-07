@@ -4,10 +4,7 @@ export interface BackupChunk {
   durationSec: number;
 }
 
-/**
- * C2.5 / C2.7: Therapist-only local rolling audio backup buffer.
- * Never uploads mid-call; only retained until session `ready` or server canonical select.
- */
+/** Therapist-only. Never uploads mid-call; purge after session is ready. */
 export class LocalBackupBuffer {
   private readonly sessionId: string;
   private chunks: BackupChunk[] = [];

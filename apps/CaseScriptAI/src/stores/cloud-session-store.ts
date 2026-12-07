@@ -37,7 +37,6 @@ const initial = {
   busy: false,
 };
 
-/** Cloud MVP test session state (UI v0). Holds only the signed-in identity and session ids. */
 export const useCloudSessionStore = create<CloudSessionState>((set, get) => ({
   ...initial,
 
