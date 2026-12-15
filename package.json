@@ -9,6 +9,10 @@
   ],
   "scripts": {
     "postinstall": "yarn workspace casescriptai run postinstall",
+    "cloud:dev": "yarn workspace cloud-api dev",
+    "cloud:start": "yarn workspace cloud-api start",
+    "cloud:test": "yarn workspace cloud-api test",
+    "cloud:typecheck": "yarn workspace cloud-api typecheck",
     "hacktoberfest:dev": "yarn workspace hacktoberfest-api dev",
     "hacktoberfest:test": "yarn workspace hacktoberfest-api test",
     "hacktoberfest:typecheck": "yarn workspace hacktoberfest-api typecheck",
