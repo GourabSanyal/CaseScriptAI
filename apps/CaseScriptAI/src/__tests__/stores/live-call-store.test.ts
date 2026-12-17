@@ -64,4 +64,33 @@ describe('C2.2, C2.5, C2.6, C2.7 live-call-store', () => {
     useLiveCallStore.getState().purgeLocalBackup();
     expect(useLiveCallStore.getState().backupBuffer).toBeNull();
   });
+
+  it('maps realtime token failures to UI copy and logs a terminal error', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const mockFetch = jest.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) });
+    const ok = await useLiveCallStore.getState().joinCall({
+      baseUrl: 'https://api.example.com',
+      authToken: 'jwt',
+      sessionId: 's1',
+      role: 'therapist',
+      fetchFn: mockFetch as unknown as typeof fetch,
+    });
+    expect(ok).toBe(false);
+    expect(useLiveCallStore.getState().lastError).toMatch(/LiveKit|recording/i);
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it('reportError for LiveKit connect clears the room without throwing', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    useLiveCallStore.setState({
+      phase: 'live',
+      roomToken: { url: 'wss://x', room: 'r', token: 't', identity: 'i' },
+    });
+    useLiveCallStore.getState().reportError('livekit_connect_failed');
+    expect(useLiveCallStore.getState().phase).toBe('idle');
+    expect(useLiveCallStore.getState().roomToken).toBeNull();
+    expect(useLiveCallStore.getState().lastError).toMatch(/LiveKit/i);
+    spy.mockRestore();
+  });
 });

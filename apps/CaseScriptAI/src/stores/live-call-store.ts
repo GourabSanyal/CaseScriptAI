@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { describeCloudError, logCloudError } from '@/services/cloud/cloud-config';
 import {
   endCloudCall,
   fetchRealtimeToken,
@@ -37,6 +38,8 @@ interface LiveCallState {
     fetchFn?: typeof fetch;
   }) => Promise<boolean>;
   purgeLocalBackup: () => void;
+  /** Surfaces LiveKit/media failures without crashing the call screen. */
+  reportError: (code: string) => void;
   reset: () => void;
 }
 
@@ -56,7 +59,8 @@ export const useLiveCallStore = create<LiveCallState>((set, get) => ({
     set({ phase: 'connecting', sessionId, lastError: null });
     const res = await fetchRealtimeToken({ baseUrl, authToken, sessionId, fetchFn });
     if (!res.success) {
-      set({ phase: 'idle', lastError: res.error });
+      logCloudError('joinCall', res.error);
+      set({ phase: 'idle', lastError: describeCloudError(res.error) });
       return false;
     }
     set({
@@ -101,7 +105,8 @@ export const useLiveCallStore = create<LiveCallState>((set, get) => ({
     set({ phase: 'ending', lastError: null });
     const res = await endCloudCall({ baseUrl, authToken, sessionId, fetchFn });
     if (!res.success) {
-      set({ phase: 'live', lastError: res.error });
+      logCloudError('endCall', res.error);
+      set({ phase: 'live', lastError: describeCloudError(res.error) });
       return false;
     }
     set({ phase: 'ended', audioObjectKey: res.data.audioObjectKey });
@@ -112,6 +117,15 @@ export const useLiveCallStore = create<LiveCallState>((set, get) => ({
     const buf = get().backupBuffer;
     if (buf && !buf.isPurged()) buf.purge();
     set({ backupBuffer: null });
+  },
+
+  reportError: (code) => {
+    logCloudError('liveRoom', code);
+    if (code === 'livekit_connect_failed') {
+      set({ lastError: describeCloudError(code), phase: 'idle', roomToken: null });
+      return;
+    }
+    set({ lastError: describeCloudError(code) });
   },
 
   reset: () =>

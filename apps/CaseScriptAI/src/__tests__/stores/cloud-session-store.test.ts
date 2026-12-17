@@ -53,8 +53,11 @@ describe('UI v0 cloud-session-store', () => {
   });
 
   it('refuses session actions before sign-in and records the error', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const ok = await useCloudSessionStore.getState().createSession({ fetchFn: jest.fn() as unknown as typeof fetch });
     expect(ok).toBe(false);
-    expect(useCloudSessionStore.getState().lastError).toBe('not_signed_in');
+    expect(useCloudSessionStore.getState().lastError).toMatch(/sign in/i);
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
