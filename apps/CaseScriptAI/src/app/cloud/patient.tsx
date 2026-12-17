@@ -6,13 +6,13 @@ import { AuthTextField } from '@/components/auth/auth-text-field';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
-import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
+import { resolveCloudApiConfig } from '@/services/cloud/cloud-config';
 import { useCloudSessionStore } from '@/stores/cloud-session-store';
 import { useLiveCallStore } from '@/stores/live-call-store';
 
 export default function CloudPatientScreen() {
   const theme = useTheme();
-  const baseUrl = getCloudApiBaseUrl();
+  const config = resolveCloudApiConfig();
   const role = useCloudSessionStore((s) => s.role);
   const token = useCloudSessionStore((s) => s.token);
   const busy = useCloudSessionStore((s) => s.busy);
@@ -21,13 +21,16 @@ export default function CloudPatientScreen() {
   const [inviteCode, setInviteCode] = useState('');
   const callError = useLiveCallStore((s) => s.lastError);
 
-  if (!baseUrl) {
+  if (!config.ok) {
     return (
-      <AuthScreenShell title="Cloud test" subtitle="Set EXPO_PUBLIC_CLOUD_API_URL to enable cloud test mode.">
-        <ThemedText type="labelSm" themeColor="textSecondary">Cloud API not configured.</ThemedText>
+      <AuthScreenShell title="Cloud test" subtitle="Fix EXPO_PUBLIC_CLOUD_API_URL, then restart Expo.">
+        <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="cloud-config-error">
+          {config.message}
+        </ThemedText>
       </AuthScreenShell>
     );
   }
+  const baseUrl = config.baseUrl;
 
   const signedIn = role === 'patient' && token;
 

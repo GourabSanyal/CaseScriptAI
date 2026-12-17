@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLiveRoom } from '@/hooks/cloud/use-live-room';
-import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
+import { resolveCloudApiConfig } from '@/services/cloud/cloud-config';
 import { useCloudSessionStore } from '@/stores/cloud-session-store';
 import { useLiveCallStore } from '@/stores/live-call-store';
 
@@ -29,10 +29,10 @@ export default function CloudCallScreen() {
   const ended = phase === 'ended';
 
   const onEndOrLeave = async () => {
-    const baseUrl = getCloudApiBaseUrl();
+    const config = resolveCloudApiConfig();
     const authToken = useCloudSessionStore.getState().token;
-    if (isTherapist && baseUrl && authToken && !ended) {
-      await useLiveCallStore.getState().endCall({ baseUrl, authToken });
+    if (isTherapist && config.ok && authToken && !ended) {
+      await useLiveCallStore.getState().endCall({ baseUrl: config.baseUrl, authToken });
       return;
     }
     useLiveCallStore.getState().reset();
