@@ -1,0 +1,45 @@
+# Cloud MVP — Render Blueprint for apps/cloud-api (UI v0 phone test).
+# Separate from render.yaml (Hacktoberfest demo). Apply this file as its own Blueprint,
+# or create the web service manually with the same build/start/env shape.
+#
+# Secrets stay in the Render dashboard (sync: false) — never commit them.
+
+services:
+  - type: web
+    name: casescriptai-cloud-api
+    runtime: node
+    plan: free
+    # Push spike/s0-setup (or the branch that contains apps/cloud-api) before deploy.
+    branch: spike/s0-setup
+    buildCommand: corepack enable && yarn workspaces focus cloud-api
+    startCommand: yarn workspace cloud-api start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '20'
+      # UI v0 only — remove both before any real patient data.
+      - key: ENABLE_DEV_LOGIN
+        value: 'true'
+      - key: ALLOW_INSECURE_DEV_LOGIN
+        value: 'true'
+      # Set in dashboard:
+      - key: AUTH_JWT_SECRET
+        sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: RECORDING_S3_ACCESS_KEY
+        sync: false
+      - key: RECORDING_S3_SECRET_KEY
+        sync: false
+      - key: RECORDING_S3_BUCKET
+        sync: false
+      - key: RECORDING_S3_ENDPOINT
+        sync: false
+      - key: RECORDING_S3_REGION
+        value: auto
