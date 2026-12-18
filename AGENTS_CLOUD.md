@@ -32,14 +32,19 @@ Do **not** add libraries without explicit need. Prefer `yarn workspace` at the m
 
 ```bash
 yarn install                              # from repo root
-yarn workspace casescriptai ios           # native mobile
+yarn workspace casescriptai ios           # native mobile (dev client; not Expo Go for LiveKit)
 yarn workspace casescriptai android
 yarn workspace casescriptai web           # UI dev only
 yarn workspace casescriptai lint
 yarn workspace casescriptai test
+yarn cloud:dev                            # apps/cloud-api on :3002
+yarn cloud:test
+yarn cloud:typecheck
 ```
 
-Spikes (`spike/*`) may use separate scripts under `spikes/` — document commands in each spike README. Backend package path TBD when C1/C3 land — update this table when created.
+Spikes (`spike/*`) may use separate scripts under `spikes/` — document commands in each spike README.
+
+**Phone → live API:** set `EXPO_PUBLIC_CLOUD_API_URL` to the Render `cloud-api` URL (see [`apps/cloud-api/README.md`](apps/cloud-api/README.md) and [`render.cloud-mvp.yaml`](render.cloud-mvp.yaml)). Never put LiveKit/R2/JWT secrets in `EXPO_PUBLIC_*`.
 
 Native WebRTC / call screens will **not** work fully in Expo Go; use dev client / `expo run:ios` / `expo run:android` or EAS as required by the chosen realtime SDK.
 
