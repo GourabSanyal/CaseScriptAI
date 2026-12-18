@@ -13,10 +13,13 @@ const RETRY_GAP_MS = 2_000;
 
 type WakeOpts = {
   baseUrl?: string;
+  /** Label for Metro log, e.g. EXPO_PUBLIC_CLOUD_API_URL */
+  envKey?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  log?: (message: string) => void;
 };
 
 const defaultSleep = (ms: number) =>
@@ -35,6 +38,7 @@ export const wakeDemoApi = async (
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const now = opts.now ?? Date.now;
   const sleep = opts.sleep ?? defaultSleep;
+  const log = opts.log ?? console.log;
   const started = now();
 
   while (now() - started < timeoutMs) {
@@ -42,6 +46,11 @@ export const wakeDemoApi = async (
       const res = await fetchImpl(`${base}/health`);
       if (res.ok) {
         const elapsedMs = now() - started;
+        log(
+          opts.envKey
+            ? `[wake] connected via ${opts.envKey}=${base}`
+            : `[wake] connected via ${base}`,
+        );
         return {
           success: true,
           data: {

@@ -15,15 +15,14 @@ export type ApiClientDeps = {
   fetchImpl?: typeof fetch;
 };
 
-const defaultBaseUrl = (): string => {
-  const fromEnv = process.env.EXPO_PUBLIC_DEMO_API_URL?.replace(/\/$/, '');
+/** Hacktoberfest demo API only — cloud MVP uses EXPO_PUBLIC_CLOUD_API_URL. */
+export const resolveDemoApiBaseUrl = (): string => {
+  const fromEnv = process.env.EXPO_PUBLIC_DEMO_API_URL?.trim().replace(/\/$/, '');
   if (fromEnv) return fromEnv;
   // Android emulator loopback; iOS simulator / others use localhost.
   if (Platform.OS === 'android') return 'http://10.0.2.2:3001';
   return 'http://localhost:3001';
 };
-
-export const resolveDemoApiBaseUrl = defaultBaseUrl;
 
 export const createApiClient = (deps: ApiClientDeps) => {
   const fetchImpl = deps.fetchImpl ?? fetch;

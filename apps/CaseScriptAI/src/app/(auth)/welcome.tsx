@@ -42,7 +42,7 @@ export default function WelcomeScreen() {
         <View style={styles.wake} testID="auth-welcome-waking">
           <ActivityIndicator color={theme.primary} />
           <ThemedText type="labelSm" themeColor="textSecondary">
-            Waking server (~1 min)…
+            Waking cloud API (~1 min)…
           </ThemedText>
         </View>
       ) : null}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { wakeDemoApi } from '@/services/api/wake-demo-api';
+import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
 
 type WakeState = {
   isWaking: boolean;
@@ -10,6 +11,7 @@ type WakeState = {
   retry: () => void;
 };
 
+/** Wakes EXPO_PUBLIC_CLOUD_API_URL only (local :3002 or Render) — never DEMO_API. */
 export const useWakeDemoApi = (): WakeState => {
   const [isWaking, setIsWaking] = useState(true);
   const [isReady, setIsReady] = useState(false);
@@ -28,7 +30,20 @@ export const useWakeDemoApi = (): WakeState => {
     setError(null);
 
     void (async () => {
-      const result = await wakeDemoApi();
+      const baseUrl = getCloudApiBaseUrl();
+      if (!baseUrl) {
+        if (cancelled) return;
+        // ponytail: no cloud URL → don't probe localhost; auth UI still usable
+        console.log('[wake] skipped — EXPO_PUBLIC_CLOUD_API_URL unset');
+        setIsWaking(false);
+        setIsReady(true);
+        return;
+      }
+
+      const result = await wakeDemoApi({
+        baseUrl,
+        envKey: 'EXPO_PUBLIC_CLOUD_API_URL',
+      });
       if (cancelled) return;
       setIsWaking(false);
       if (!result.success) {
