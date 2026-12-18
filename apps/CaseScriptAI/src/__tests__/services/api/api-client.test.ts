@@ -1,4 +1,21 @@
-import { createApiClient } from '@/services/api/api-client';
+import {
+  createApiClient,
+  resolveDemoApiBaseUrl,
+} from '@/services/api/api-client';
+
+describe('resolveDemoApiBaseUrl', () => {
+  const demo = process.env.EXPO_PUBLIC_DEMO_API_URL;
+
+  afterEach(() => {
+    if (demo === undefined) delete process.env.EXPO_PUBLIC_DEMO_API_URL;
+    else process.env.EXPO_PUBLIC_DEMO_API_URL = demo;
+  });
+
+  it('uses EXPO_PUBLIC_DEMO_API_URL when set', () => {
+    process.env.EXPO_PUBLIC_DEMO_API_URL = 'https://demo.example.com/';
+    expect(resolveDemoApiBaseUrl()).toBe('https://demo.example.com');
+  });
+});
 
 describe('api-client getMe', () => {
   it('returns MeResponse on 200', async () => {

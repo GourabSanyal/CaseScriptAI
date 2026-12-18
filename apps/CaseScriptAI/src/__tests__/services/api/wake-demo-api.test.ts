@@ -2,8 +2,10 @@ import { wakeDemoApi } from '@/services/api/wake-demo-api';
 
 describe('wakeDemoApi', () => {
   it('succeeds on first healthy response without cold-start flag', async () => {
+    const logs: string[] = [];
     const result = await wakeDemoApi({
       baseUrl: 'http://api.test',
+      log: (m) => logs.push(m),
       fetchImpl: async () => new Response(JSON.stringify({ ok: true }), { status: 200 }),
       sleep: async () => undefined,
       now: (() => {
@@ -19,6 +21,22 @@ describe('wakeDemoApi', () => {
       expect(result.data.wasColdStart).toBe(false);
       expect(result.data.elapsedMs).toBeLessThan(3000);
     }
+    expect(logs[0]).toBe('[wake] connected via http://api.test');
+  });
+
+  it('logs envKey when provided', async () => {
+    const logs: string[] = [];
+    const result = await wakeDemoApi({
+      baseUrl: 'https://cloud.example.com',
+      envKey: 'EXPO_PUBLIC_CLOUD_API_URL',
+      log: (m) => logs.push(m),
+      fetchImpl: async () => new Response('{"ok":true}', { status: 200 }),
+      sleep: async () => undefined,
+    });
+    expect(result.success).toBe(true);
+    expect(logs[0]).toBe(
+      '[wake] connected via EXPO_PUBLIC_CLOUD_API_URL=https://cloud.example.com',
+    );
   });
 
   it('retries network throws and non-OK health until success (cold start)', async () => {
@@ -26,6 +44,7 @@ describe('wakeDemoApi', () => {
     let clock = 0;
     const result = await wakeDemoApi({
       baseUrl: 'http://api.test',
+      log: () => undefined,
       timeoutMs: 20_000,
       now: () => clock,
       sleep: async () => {
