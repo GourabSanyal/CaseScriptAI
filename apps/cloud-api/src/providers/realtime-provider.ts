@@ -91,10 +91,15 @@ export class LiveKitRealtimeProvider implements RealtimeProvider {
     return `${header}.${payload}.${sig}`;
   }
 
+  /** Twirp is HTTPS; clients still get cfg.url (often wss://). */
+  private apiBase(): string {
+    return this.cfg.url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
+  }
+
   async startRecording(input: { sessionId: string; objectKey: string }): Promise<RecordingStartResult> {
     const room = `room_${input.sessionId}`;
     const token = this.mintEgressToken();
-    const res = await this.fetchFn(`${this.cfg.url}/twirp/livekit.Egress/StartRoomCompositeEgress`, {
+    const res = await this.fetchFn(`${this.apiBase()}/twirp/livekit.Egress/StartRoomCompositeEgress`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -122,7 +127,7 @@ export class LiveKitRealtimeProvider implements RealtimeProvider {
 
   async stopRecording(input: { egressId: string; objectKey: string }): Promise<RecordingStopResult> {
     const token = this.mintEgressToken();
-    const res = await this.fetchFn(`${this.cfg.url}/twirp/livekit.Egress/StopEgress`, {
+    const res = await this.fetchFn(`${this.apiBase()}/twirp/livekit.Egress/StopEgress`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ egress_id: input.egressId }),
