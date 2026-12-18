@@ -38,6 +38,16 @@ export function createCloudServer(opts: {
   const queue = opts.queue ?? new IdempotentJobQueue();
 
   return createServer(async (req, res) => {
+    try {
+      await handleRequest(req, res);
+    } catch (err) {
+      // ponytail: uncaught egress/LiveKit used to kill the free Render process → opaque 502s
+      const message = err instanceof Error ? err.message : 'internal_error';
+      if (!res.headersSent) sendJson(res, 500, { error: message });
+    }
+  });
+
+  async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const method = req.method ?? 'GET';
     const url = new URL(req.url ?? '/', 'http://localhost');
 
@@ -204,5 +214,5 @@ export function createCloudServer(opts: {
     }
 
     return sendJson(res, 404, { error: 'not_found' });
-  });
+  }
 }
