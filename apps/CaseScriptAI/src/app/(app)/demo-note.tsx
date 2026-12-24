@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiLoader } from '@/components/api-loader';
+import { FadeIn } from '@/components/motion/fade-in';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { openDemoPdf } from '@/services/demo-api/open-demo-pdf';
 import { demoStepLabel, useDemoNoteStore } from '@/stores/demo-note-store';
@@ -17,6 +19,7 @@ export default function DemoNoteScreen() {
   const generate = useDemoNoteStore((s) => s.generate);
   const reset = useDemoNoteStore((s) => s.reset);
   const [shareError, setShareError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
 
   const busy = phase === 'waking' || phase === 'starting' || phase === 'running';
 
@@ -28,7 +31,9 @@ export default function DemoNoteScreen() {
   const onShare = async () => {
     if (!session?.pdfUrl || !session.id) return;
     setShareError(null);
+    setSharing(true);
     const result = await openDemoPdf(session.pdfUrl, session.id);
+    setSharing(false);
     if (!result.success) setShareError(result.error);
   };
 
@@ -43,54 +48,52 @@ export default function DemoNoteScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
-      <View style={styles.body}>
-        <ThemedText type="title">Demo note</ThemedText>
-        <ThemedText type="labelSm" themeColor="textSecondary" style={styles.sub}>
-          Synthetic fixture only — not real PHI. Uses the same Render pipeline as the web demo.
-        </ThemedText>
-
-        <View style={[styles.status, { backgroundColor: theme.backgroundElement }]}>
-          {busy ? <ActivityIndicator color={theme.primary} /> : null}
-          <ThemedText type="default" testID="demo-note-status">
-            {statusText}
+      <FadeIn style={styles.safe}>
+        <View style={styles.body}>
+          <ThemedText type="headlineLgMobile">Demo note</ThemedText>
+          <ThemedText type="bodyMd" themeColor="textSecondary">
+            Synthetic fixture only — not real PHI. Uses the same Render pipeline as the web demo.
           </ThemedText>
-        </View>
 
-        {shareError ? (
-          <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }}>
-            {shareError}
-          </ThemedText>
-        ) : null}
-
-        <GradientButton
-          onPress={onGenerate}
-          disabled={busy}
-          testID="demo-note-generate"
-        >
-          <ThemedText type="default" style={{ color: theme.onPrimary }}>
-            {phase === 'failed' ? 'Retry demo note' : 'Generate demo note'}
-          </ThemedText>
-        </GradientButton>
-
-        {phase === 'ready' && session?.pdfUrl ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void onShare()}
-            style={styles.share}
-            testID="demo-note-share"
-          >
-            <ThemedText type="linkPrimary">Open / share PDF</ThemedText>
-          </Pressable>
-        ) : null}
-
-        {phase !== 'idle' && !busy ? (
-          <Pressable accessibilityRole="button" onPress={reset} testID="demo-note-reset">
-            <ThemedText type="labelSm" themeColor="textSecondary">
-              Reset
+          <View style={[styles.status, { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText type="default" testID="demo-note-status">
+              {statusText}
             </ThemedText>
-          </Pressable>
-        ) : null}
-      </View>
+            <ApiLoader busy={busy || sharing} label={sharing ? 'Opening PDF…' : statusText} />
+          </View>
+
+          {shareError ? (
+            <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }}>
+              {shareError}
+            </ThemedText>
+          ) : null}
+
+          <GradientButton onPress={onGenerate} disabled={busy} testID="demo-note-generate">
+            <ThemedText type="default" style={{ color: theme.onPrimary }}>
+              {phase === 'failed' ? 'Retry demo note' : 'Generate demo note'}
+            </ThemedText>
+          </GradientButton>
+
+          {phase === 'ready' && session?.pdfUrl ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void onShare()}
+              style={styles.share}
+              testID="demo-note-share"
+            >
+              <ThemedText type="linkPrimary">Open / share PDF</ThemedText>
+            </Pressable>
+          ) : null}
+
+          {phase !== 'idle' && !busy ? (
+            <Pressable accessibilityRole="button" onPress={reset} testID="demo-note-reset">
+              <ThemedText type="labelSm" themeColor="textSecondary">
+                Reset
+              </ThemedText>
+            </Pressable>
+          ) : null}
+        </View>
+      </FadeIn>
     </SafeAreaView>
   );
 }
@@ -99,13 +102,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: {
     flex: 1,
-    padding: Spacing.three,
+    padding: Spacing.marginMobile,
     gap: Spacing.three,
   },
-  sub: { marginTop: -Spacing.one },
   status: {
     minHeight: 64,
-    borderRadius: 16,
+    borderRadius: Radius.md,
     padding: Spacing.three,
     gap: Spacing.two,
     justifyContent: 'center',

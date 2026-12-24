@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ApiLoader } from '@/components/api-loader';
 import { AuthScreenShell } from '@/components/auth/auth-screen-shell';
 import { GradientButton } from '@/components/gradient-button';
+import { SecondaryButton } from '@/components/secondary-button';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useWakeDemoApi } from '@/hooks/use-wake-demo-api';
 import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
@@ -38,14 +40,7 @@ export default function WelcomeScreen() {
         ) : null
       }
     >
-      {isWaking ? (
-        <View style={styles.wake} testID="auth-welcome-waking">
-          <ActivityIndicator color={theme.primary} />
-          <ThemedText type="labelSm" themeColor="textSecondary">
-            Waking cloud API (~1 min)…
-          </ThemedText>
-        </View>
-      ) : null}
+      <ApiLoader busy={isWaking} label="Waking cloud API (~1 min)…" testID="auth-welcome-waking" />
       {error ? (
         <View style={styles.wake}>
           <ThemedText
@@ -71,25 +66,13 @@ export default function WelcomeScreen() {
         </ThemedText>
       </GradientButton>
 
-      <Pressable
-        accessibilityRole="button"
+      <SecondaryButton
         onPress={() => router.push('/(auth)/patient-join')}
         disabled={!isReady}
-        style={[
-          styles.secondary,
-          {
-            borderColor: theme.outlineVariant,
-            backgroundColor: theme.backgroundElement,
-            opacity: isReady ? 1 : 0.5,
-          },
-        ]}
         testID="auth-welcome-patient"
       >
         <ThemedText type="default">I have an invite</ThemedText>
-        <ThemedText type="labelSm" themeColor="textSecondary">
-          Join a session with a code from your therapist
-        </ThemedText>
-      </Pressable>
+      </SecondaryButton>
 
       {getCloudApiBaseUrl() ? (
         <View style={styles.hint}>
@@ -112,20 +95,11 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  secondary: {
-    width: '100%',
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    gap: Spacing.one,
-  },
   hint: { marginTop: Spacing.two },
   center: { textAlign: 'center' },
   wake: {
     width: '100%',
     alignItems: 'center',
     gap: Spacing.one,
-    marginBottom: Spacing.two,
   },
 });

@@ -3,6 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/app-header';
+import { FadeIn } from '@/components/motion/fade-in';
 import { EncryptionStatusBar } from '@/components/home/encryption-status-bar';
 import { HomePrimaryActions } from '@/components/home/home-primary-actions';
 import { SessionTimer } from '@/components/home/session-timer';
@@ -68,27 +69,29 @@ export function HomeRecordView({
           : {})}
       />
 
-      <View style={[styles.body, { paddingHorizontal: horizontalPad }]}>
-        <SessionTimer elapsedMs={elapsedMs} />
+      <FadeIn style={styles.safe}>
+        <View style={[styles.body, { paddingHorizontal: horizontalPad }]}>
+          <SessionTimer elapsedMs={elapsedMs} />
 
-        <WaveformCard active={live} subtitle={waveformCopy(machine)} />
+          <WaveformCard active={live} subtitle={waveformCopy(machine)} />
 
-        <EncryptionStatusBar live={live} pendingCount={pendingCount} />
+          <EncryptionStatusBar live={live} pendingCount={pendingCount} />
 
-        <View style={styles.actions}>
-          <HomePrimaryActions
-            machine={machine}
-            error={error}
-            modelsReady={modelsReady}
-            onStart={onStart}
-            onPause={onPause}
-            onResume={onResume}
-            onStop={onStop}
-            onRecover={onRecover}
-            onImportAudio={onImportAudio}
-          />
+          <View style={styles.actions}>
+            <HomePrimaryActions
+              machine={machine}
+              error={error}
+              modelsReady={modelsReady}
+              onStart={onStart}
+              onPause={onPause}
+              onResume={onResume}
+              onStop={onStop}
+              onRecover={onRecover}
+              onImportAudio={onImportAudio}
+            />
+          </View>
         </View>
-      </View>
+      </FadeIn>
     </SafeAreaView>
   );
 }

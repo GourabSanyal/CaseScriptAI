@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { ApiLoader } from '@/components/api-loader';
 import { AuthScreenShell } from '@/components/auth/auth-screen-shell';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
@@ -44,14 +45,11 @@ export default function TherapistLoginScreen() {
         disabled={isBusy}
         testID="auth-therapist-google"
       >
-        {isBusy ? (
-          <ActivityIndicator color={theme.onPrimary} />
-        ) : (
-          <ThemedText type="default" style={{ color: theme.onPrimary }}>
-            Continue with Google
-          </ThemedText>
-        )}
+        <ThemedText type="default" style={{ color: theme.onPrimary }}>
+          Continue with Google
+        </ThemedText>
       </GradientButton>
+      <ApiLoader busy={isBusy} label="Signing in…" testID="auth-therapist-loader" />
       {lastError ? (
         <ThemedText
           type="labelSm"

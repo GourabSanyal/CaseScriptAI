@@ -2,9 +2,11 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiLoader } from '@/components/api-loader';
+import { FadeIn } from '@/components/motion/fade-in';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLiveRoom } from '@/hooks/cloud/use-live-room';
 import { resolveCloudApiConfig } from '@/services/cloud/cloud-config';
@@ -27,6 +29,7 @@ export default function CloudCallScreen() {
 
   const isTherapist = role === 'therapist';
   const ended = phase === 'ended';
+  const waiting = phase === 'connecting' || phase === 'ending' || phase === 'reconnecting';
 
   const onEndOrLeave = async () => {
     const config = resolveCloudApiConfig();
@@ -45,78 +48,104 @@ export default function CloudCallScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
-      <View style={styles.body}>
-        <ThemedText type="title">Live session</ThemedText>
-        <ThemedText type="labelSm" themeColor="textSecondary" testID="call-phase">
-          Status: {phase} {videoEnabled ? '· Video on' : '· Audio only'}
-        </ThemedText>
-
-        {poorConnection ? (
-          <View style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText type="labelSm" testID="call-poor-warning">
-              Poor connection. Audio-only mode. Therapist backup is recording locally.
-            </ThemedText>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
+      <FadeIn style={styles.safe}>
+        <View style={styles.body}>
+          <View style={styles.top}>
+            <ThemedText type="headlineLgMobile">Live session</ThemedText>
+            <View style={[styles.chip, { backgroundColor: theme.secondaryContainer }]}>
+              <ThemedText type="labelSm" style={{ color: theme.onSecondaryContainer }}>
+                Recording
+              </ThemedText>
+            </View>
           </View>
-        ) : null}
-
-        {ended ? (
-          <View style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText type="labelSm" testID="call-saving">
-              {audioObjectKey
-                ? 'Saving recording… Your note will be generated after the recording is saved.'
-                : 'Recording is incomplete. A backup upload is needed (not in UI v0).'}
-            </ThemedText>
-          </View>
-        ) : null}
-
-        {lastError ? (
-          <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="call-error">
-            {lastError}
+          <ThemedText type="labelSm" themeColor="textSecondary" testID="call-phase">
+            Status: {phase} {videoEnabled ? '· Video on' : '· Audio only'}
           </ThemedText>
-        ) : null}
 
-        {!ended ? (
-          <View style={styles.row}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={toggleMute}
-              style={[styles.control, { backgroundColor: theme.backgroundElement }]}
-              testID="call-mute"
-            >
-              <ThemedText type="default">{muted ? 'Unmute' : 'Mute'}</ThemedText>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={toggleVideo}
-              style={[styles.control, { backgroundColor: theme.backgroundElement }]}
-              testID="call-video"
-            >
-              <ThemedText type="default">{videoEnabled ? 'Video off' : 'Video on'}</ThemedText>
-            </Pressable>
-          </View>
-        ) : null}
+          <ApiLoader
+            busy={waiting}
+            label={phase === 'ending' ? 'Ending session…' : 'Connecting call…'}
+            testID="call-loader"
+          />
 
-        {!ended ? (
-          <GradientButton onPress={onEndOrLeave} testID="call-end">
-            <ThemedText type="default" style={{ color: theme.onPrimary }}>
-              {isTherapist ? 'End call' : 'Leave call'}
+          {poorConnection ? (
+            <View style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText type="labelSm" testID="call-poor-warning">
+                Poor connection. Audio-only mode. Therapist backup is recording locally.
+              </ThemedText>
+            </View>
+          ) : null}
+
+          {ended ? (
+            <View style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText type="labelSm" testID="call-saving">
+                {audioObjectKey
+                  ? 'Saving recording… Your note will be generated after the recording is saved.'
+                  : 'Recording is incomplete. A backup upload is needed (not in UI v0).'}
+              </ThemedText>
+            </View>
+          ) : null}
+
+          {lastError ? (
+            <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="call-error">
+              {lastError}
             </ThemedText>
-          </GradientButton>
-        ) : (
-          <GradientButton onPress={onDone} testID="call-done">
-            <ThemedText type="default" style={{ color: theme.onPrimary }}>Back</ThemedText>
-          </GradientButton>
-        )}
-      </View>
+          ) : null}
+
+          {!ended ? (
+            <View style={styles.row}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={toggleMute}
+                style={[styles.control, { backgroundColor: theme.backgroundElement }]}
+                testID="call-mute"
+              >
+                <ThemedText type="default">{muted ? 'Unmute' : 'Mute'}</ThemedText>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={toggleVideo}
+                style={[styles.control, { backgroundColor: theme.backgroundElement }]}
+                testID="call-video"
+              >
+                <ThemedText type="default">{videoEnabled ? 'Video off' : 'Video on'}</ThemedText>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {!ended ? (
+            <GradientButton onPress={onEndOrLeave} disabled={waiting} testID="call-end">
+              <ThemedText type="default" style={{ color: theme.onPrimary }}>
+                {isTherapist ? 'End call' : 'Leave call'}
+              </ThemedText>
+            </GradientButton>
+          ) : (
+            <GradientButton onPress={onDone} testID="call-done">
+              <ThemedText type="default" style={{ color: theme.onPrimary }}>
+                Back
+              </ThemedText>
+            </GradientButton>
+          )}
+        </View>
+      </FadeIn>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { flex: 1, padding: Spacing.four, gap: Spacing.four },
-  banner: { padding: Spacing.three, borderRadius: 10 },
+  body: { flex: 1, padding: Spacing.marginMobile, gap: Spacing.three },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  chip: { paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.full },
+  banner: { padding: Spacing.three, borderRadius: Radius.md },
   row: { flexDirection: 'row', gap: Spacing.three },
-  control: { flex: 1, padding: Spacing.three, borderRadius: 10, alignItems: 'center' },
+  control: {
+    flex: 1,
+    minHeight: 48,
+    padding: Spacing.three,
+    borderRadius: Radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

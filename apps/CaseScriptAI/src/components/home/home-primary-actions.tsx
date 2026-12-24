@@ -1,9 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { GradientButton } from '@/components/gradient-button';
+import { SecondaryButton } from '@/components/secondary-button';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { RecordingState } from '@/types/recording';
@@ -55,20 +56,16 @@ export function HomePrimaryActions({
             Resume session
           </ThemedText>
         </GradientButton>
-        <Pressable
+        <SecondaryButton
           accessibilityLabel="Discard unfinished session"
           accessibilityRole="button"
           testID="home-recover-discard"
           onPress={() => onRecover('discard')}
-          style={({ pressed }) => [
-            styles.secondary,
-            { borderColor: theme.outlineVariant, opacity: pressed ? 0.85 : 1 },
-          ]}
         >
           <ThemedText type="bodyMd" themeColor="textSecondary">
             Discard
           </ThemedText>
-        </Pressable>
+        </SecondaryButton>
       </View>
     );
   }
@@ -101,20 +98,16 @@ export function HomePrimaryActions({
       ) : null}
 
       {canStart && onImportAudio ? (
-        <Pressable
+        <SecondaryButton
           accessibilityLabel="Import audio file"
           accessibilityRole="button"
           testID="home-import-audio"
           onPress={onImportAudio}
-          style={({ pressed }) => [
-            styles.secondary,
-            { borderColor: theme.outlineVariant, opacity: pressed ? 0.85 : 1 },
-          ]}
         >
           <ThemedText type="bodyMd" themeColor="textSecondary">
             Import audio
           </ThemedText>
-        </Pressable>
+        </SecondaryButton>
       ) : null}
 
       {isRecording || isPaused ? (
@@ -130,20 +123,16 @@ export function HomePrimaryActions({
               STOP
             </ThemedText>
           </GradientButton>
-          <Pressable
+          <SecondaryButton
             accessibilityLabel={isPaused ? 'Resume recording' : 'Pause recording'}
             accessibilityRole="button"
             testID={isPaused ? 'home-resume' : 'home-pause'}
             onPress={isPaused ? onResume : onPause}
-            style={({ pressed }) => [
-              styles.secondary,
-              { borderColor: theme.outlineVariant, opacity: pressed ? 0.85 : 1 },
-            ]}
           >
             <ThemedText type="bodyMd" themeColor="textSecondary">
               {isPaused ? 'Resume' : 'Pause'}
             </ThemedText>
-          </Pressable>
+          </SecondaryButton>
         </>
       ) : null}
     </View>
@@ -156,14 +145,6 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     alignItems: 'center',
     gap: Spacing.three,
-  },
-  secondary: {
-    width: '100%',
-    height: 48,
-    borderRadius: Radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   error: {
     textAlign: 'center',

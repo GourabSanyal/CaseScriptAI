@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandMark } from '@/components/brand-mark';
 import { FadeIn } from '@/components/motion/fade-in';
 import { ThemedText } from '@/components/themed-text';
 import { Layout, Spacing } from '@/constants/theme';
@@ -28,9 +29,7 @@ export function AuthScreenShell({ title, subtitle, children, footer }: AuthScree
       >
         <FadeIn>
           <View style={styles.header}>
-            <ThemedText type="labelSm" themeColor="primary">
-              CaseScriptAI
-            </ThemedText>
+            <BrandMark size={40} />
             <ThemedText type="headlineLgMobile">{title}</ThemedText>
             <ThemedText type="bodyMd" themeColor="textSecondary">
               {subtitle}

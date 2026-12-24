@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { BrandMark } from '@/components/brand-mark';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -16,9 +16,7 @@ type AppHeaderProps = {
 export function AppHeader({
   horizontalPad,
   rightIcon,
-  onMenuPress,
   onRightPress,
-  showMenu = true,
 }: AppHeaderProps) {
   const theme = useTheme();
 
@@ -28,28 +26,11 @@ export function AppHeader({
         styles.header,
         {
           paddingHorizontal: horizontalPad,
-          backgroundColor: theme.surface,
-          borderBottomColor: theme.outlineVariant,
+          backgroundColor: theme.background,
         },
       ]}
     >
-      <View style={styles.headerLeft}>
-        {showMenu ? (
-          <Pressable
-            accessibilityLabel="Open menu"
-            accessibilityRole="button"
-            hitSlop={8}
-            testID="app-menu"
-            onPress={onMenuPress}
-            style={styles.iconHit}
-          >
-            <MaterialIcons name="menu" size={24} color={theme.primary} />
-          </Pressable>
-        ) : null}
-        <ThemedText type="headlineLgMobile" themeColor="primary">
-          CaseScriptAI
-        </ThemedText>
-      </View>
+      <BrandMark size={28} />
       {rightIcon ? (
         <Pressable
           accessibilityLabel="Header action"
@@ -70,19 +51,16 @@ export function AppHeader({
 
 const styles = StyleSheet.create({
   header: {
-    height: 56,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
   },
   iconHit: {
-    minWidth: 32,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: Spacing.one,
   },
 });

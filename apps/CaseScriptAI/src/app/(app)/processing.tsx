@@ -2,6 +2,7 @@ import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/app-header';
+import { FadeIn } from '@/components/motion/fade-in';
 import { ProcessingView } from '@/components/processing/processing-view';
 import { Layout, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -55,6 +56,7 @@ export default function ProcessingScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top']}>
       <AppHeader horizontalPad={horizontalPad} />
+      <FadeIn style={{ flex: 1 }}>
       <View style={{ flex: 1, paddingHorizontal: horizontalPad }}>
         <ProcessingView
           phase={phase}
@@ -80,6 +82,7 @@ export default function ProcessingScreen() {
           onCancelCurrent={onCancelCurrent}
         />
       </View>
+      </FadeIn>
     </SafeAreaView>
   );
 }

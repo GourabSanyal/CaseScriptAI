@@ -269,10 +269,11 @@ const styles = StyleSheet.create({
   },
   search: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: Radius.md,
+    borderRadius: Radius.full,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     fontSize: 16,
+    minHeight: 48,
   },
   list: {
     gap: Spacing.three,

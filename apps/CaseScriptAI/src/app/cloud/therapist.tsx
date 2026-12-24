@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ApiLoader } from '@/components/api-loader';
 import { AuthScreenShell } from '@/components/auth/auth-screen-shell';
 import { AuthTextField } from '@/components/auth/auth-text-field';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { resolveCloudApiConfig } from '@/services/cloud/cloud-config';
 import { useCloudSessionStore } from '@/stores/cloud-session-store';
@@ -36,7 +37,6 @@ export default function CloudTherapistScreen() {
     );
   }
   const baseUrl = config.baseUrl;
-
   const signedIn = role === 'therapist' && token;
 
   const onSignIn = async () => {
@@ -61,7 +61,9 @@ export default function CloudTherapistScreen() {
       subtitle="Dev sign-in, create a session, share the code, then start the call."
       footer={
         <GradientButton onPress={() => router.back()} testID="cloud-therapist-back">
-          <ThemedText type="default" style={{ color: theme.onPrimary }}>Back</ThemedText>
+          <ThemedText type="default" style={{ color: theme.onPrimary }}>
+            Back
+          </ThemedText>
         </GradientButton>
       }
     >
@@ -75,29 +77,43 @@ export default function CloudTherapistScreen() {
             autoCapitalize="none"
           />
           <GradientButton onPress={onSignIn} disabled={busy} testID="cloud-therapist-signin">
-            <ThemedText type="default" style={{ color: theme.onPrimary }}>Sign in (dev)</ThemedText>
+            <ThemedText type="default" style={{ color: theme.onPrimary }}>
+              Sign in (dev)
+            </ThemedText>
           </GradientButton>
         </>
       ) : (
         <>
-          <ThemedText type="labelSm" themeColor="textSecondary">Signed in as {userId.trim()}</ThemedText>
+          <ThemedText type="labelSm" themeColor="textSecondary">
+            Signed in as {userId.trim()}
+          </ThemedText>
           {!inviteCode ? (
             <GradientButton onPress={onCreate} disabled={busy} testID="cloud-therapist-create">
-              <ThemedText type="default" style={{ color: theme.onPrimary }}>Create session</ThemedText>
+              <ThemedText type="default" style={{ color: theme.onPrimary }}>
+                Create session
+              </ThemedText>
             </GradientButton>
           ) : (
             <View style={[styles.codeBox, { backgroundColor: theme.backgroundElement }]}>
-              <ThemedText type="labelSm" themeColor="textSecondary">Invite code for patient</ThemedText>
-              <ThemedText type="title" testID="cloud-invite-code">{inviteCode}</ThemedText>
+              <ThemedText type="labelSm" themeColor="textSecondary">
+                Invite code for patient
+              </ThemedText>
+              <ThemedText type="headlineLgMobile" testID="cloud-invite-code">
+                {inviteCode}
+              </ThemedText>
             </View>
           )}
           {sessionId ? (
             <GradientButton onPress={onStartCall} disabled={callBusy} testID="cloud-therapist-start">
-              <ThemedText type="default" style={{ color: theme.onPrimary }}>Start call</ThemedText>
+              <ThemedText type="default" style={{ color: theme.onPrimary }}>
+                Start call
+              </ThemedText>
             </GradientButton>
           ) : null}
         </>
       )}
+
+      <ApiLoader busy={busy || callBusy} label="Contacting cloud API…" testID="cloud-therapist-loader" />
 
       {lastError || callError ? (
         <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="cloud-therapist-error">
@@ -109,5 +125,10 @@ export default function CloudTherapistScreen() {
 }
 
 const styles = StyleSheet.create({
-  codeBox: { padding: Spacing.three, borderRadius: 12, gap: Spacing.one, alignItems: 'center' },
+  codeBox: {
+    padding: Spacing.three,
+    borderRadius: Radius.md,
+    gap: Spacing.one,
+    alignItems: 'center',
+  },
 });

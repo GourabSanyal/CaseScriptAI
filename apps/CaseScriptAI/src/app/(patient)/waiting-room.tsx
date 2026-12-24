@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandMark } from '@/components/brand-mark';
 import { FadeIn } from '@/components/motion/fade-in';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
@@ -21,11 +22,9 @@ export default function WaitingRoomScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
-      <FadeIn>
+      <FadeIn style={styles.safe}>
         <View style={styles.body}>
-          <ThemedText type="labelSm" themeColor="primary">
-            Patient
-          </ThemedText>
+          <BrandMark />
           <ThemedText type="headlineLgMobile">Waiting room</ThemedText>
           <ThemedText type="bodyMd" themeColor="textSecondary">
             Hi {session?.displayName ?? 'there'}. Your therapist will start the session soon.

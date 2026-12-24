@@ -113,6 +113,16 @@
 
 ---
 
+## UI — Serene Clinical restyle *(before remaining cloud slices)*
+
+> Apply the Stitch Serene Clinical system to every live mobile screen. Keep the current cloud MVP flows. Light motion only (`opacity` / `transform`, motion budget). API waits show a loader; Companion Chat does not.
+
+| Sub | Description | Status | Tests | Impl |
+|---|---|---|---|---|
+| UI.1 | Restyle live screens to Serene Clinical; shared pill buttons, cards, header; API loaders except chat; lightweight enter motion | DONE | [`theme-tokens.test.ts`](../apps/CaseScriptAI/src/__tests__/constants/theme-tokens.test.ts), [`api-loader.test.ts`](../apps/CaseScriptAI/src/__tests__/utils/api-loader.test.ts), [`ui-design-guardrails.test.ts`](../apps/CaseScriptAI/src/__tests__/ui-design-guardrails.test.ts) | [`theme.ts`](../apps/CaseScriptAI/src/constants/theme.ts), [`gradient-button.tsx`](../apps/CaseScriptAI/src/components/gradient-button.tsx), [`api-loader.tsx`](../apps/CaseScriptAI/src/components/api-loader.tsx), live screens under `src/app/` |
+
+---
+
 ## SLICE C1 — Identities, Auth & Session Join *(diagram: USER + Doc)*
 
 | Sub | Description | Status | Tests | Impl |

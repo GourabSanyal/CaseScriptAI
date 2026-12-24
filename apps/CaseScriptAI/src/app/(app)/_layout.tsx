@@ -24,7 +24,7 @@ function TherapistTabs() {
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
         tabBarStyle: {
-          backgroundColor: theme.surface,
+          backgroundColor: theme.backgroundElement,
           borderTopColor: theme.outlineVariant,
           height: TAB_BAR_CONTENT_HEIGHT + bottomInset,
           paddingTop: Spacing.one,

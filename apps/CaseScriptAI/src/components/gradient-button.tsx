@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 
 import { Radius } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
 type GradientButtonProps = Omit<PressableProps, 'style' | 'children'> & {
@@ -26,15 +25,9 @@ export function GradientButton({
   ...rest
 }: GradientButtonProps) {
   const theme = useTheme();
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
 
   return (
-    <Pressable
-      disabled={disabled}
-      style={[styles.pressable, style]}
-      {...rest}
-    >
+    <Pressable disabled={disabled} style={[styles.pressable, style]} {...rest}>
       {({ pressed }) => {
         const active = pressed && !disabled;
         return (
@@ -44,16 +37,7 @@ export function GradientButton({
               {
                 height,
                 backgroundColor: theme.primary,
-                borderBottomColor: isDark ? 'rgba(0,0,0,0.28)' : 'rgba(0,0,0,0.18)',
-                borderBottomWidth: active ? 1 : 4,
-                opacity: disabled ? 0.55 : 1,
-                transform: [{ translateY: active ? 2 : 0 }],
-                // light mode: dark shadow reads on cream; dark mode: tinted glow
-                shadowColor: isDark ? theme.primary : '#1c1c19',
-                shadowOpacity: active ? (isDark ? 0.12 : 0.08) : isDark ? 0.4 : 0.22,
-                shadowRadius: isDark ? 10 : 14,
-                shadowOffset: { width: 0, height: isDark ? 6 : 8 },
-                elevation: isDark ? 5 : 8,
+                opacity: disabled ? 0.45 : active ? 0.8 : 1,
               },
             ]}
           >

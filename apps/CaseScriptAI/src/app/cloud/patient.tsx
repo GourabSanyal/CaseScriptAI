@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { ApiLoader } from '@/components/api-loader';
 import { AuthScreenShell } from '@/components/auth/auth-screen-shell';
 import { AuthTextField } from '@/components/auth/auth-text-field';
 import { GradientButton } from '@/components/gradient-button';
@@ -20,6 +21,7 @@ export default function CloudPatientScreen() {
   const [userId, setUserId] = useState('patient-1');
   const [inviteCode, setInviteCode] = useState('');
   const callError = useLiveCallStore((s) => s.lastError);
+  const callBusy = useLiveCallStore((s) => s.phase === 'connecting');
 
   if (!config.ok) {
     return (
@@ -31,7 +33,6 @@ export default function CloudPatientScreen() {
     );
   }
   const baseUrl = config.baseUrl;
-
   const signedIn = role === 'patient' && token;
 
   const onSignIn = async () => {
@@ -55,7 +56,9 @@ export default function CloudPatientScreen() {
       subtitle="Sign in (dev), then enter the code your therapist shared."
       footer={
         <GradientButton onPress={() => router.back()} testID="cloud-patient-back">
-          <ThemedText type="default" style={{ color: theme.onPrimary }}>Back</ThemedText>
+          <ThemedText type="default" style={{ color: theme.onPrimary }}>
+            Back
+          </ThemedText>
         </GradientButton>
       }
     >
@@ -69,7 +72,9 @@ export default function CloudPatientScreen() {
             autoCapitalize="none"
           />
           <GradientButton onPress={onSignIn} disabled={busy} testID="cloud-patient-signin">
-            <ThemedText type="default" style={{ color: theme.onPrimary }}>Sign in (dev)</ThemedText>
+            <ThemedText type="default" style={{ color: theme.onPrimary }}>
+              Sign in (dev)
+            </ThemedText>
           </GradientButton>
         </>
       ) : (
@@ -82,11 +87,19 @@ export default function CloudPatientScreen() {
             autoCapitalize="characters"
             placeholder="8 characters"
           />
-          <GradientButton onPress={onJoin} disabled={busy || inviteCode.trim().length < 6} testID="cloud-patient-join">
-            <ThemedText type="default" style={{ color: theme.onPrimary }}>Join call</ThemedText>
+          <GradientButton
+            onPress={onJoin}
+            disabled={busy || callBusy || inviteCode.trim().length < 6}
+            testID="cloud-patient-join"
+          >
+            <ThemedText type="default" style={{ color: theme.onPrimary }}>
+              Join call
+            </ThemedText>
           </GradientButton>
         </>
       )}
+
+      <ApiLoader busy={busy || callBusy} label="Contacting cloud API…" testID="cloud-patient-loader" />
 
       {lastError || callError ? (
         <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="cloud-patient-error">
