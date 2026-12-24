@@ -24,7 +24,7 @@ export const buildSoapReportHtml = (args: {
   transcript?: string;
   title?: string;
 }): string => {
-  const title = escapeHtml(args.title ?? 'CaseScriptAI Clinical Note');
+  const title = escapeHtml(args.title ?? 'HereForYou Clinical Note');
   const soap = escapeHtml(args.soapNote || 'No SOAP note.');
   const transcript = escapeHtml(args.transcript || '');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"/><style>
@@ -37,7 +37,7 @@ h2{margin-top:28px;color:#414943}
 <h1>${title}</h1>
 ${transcript ? `<h2>Transcript</h2><div class="content">${transcript}</div>` : ''}
 <h2>SOAP Note</h2><div class="content">${soap}</div>
-<div class="footer">Generated on-device by CaseScriptAI</div>
+<div class="footer">Generated on-device by HereForYou</div>
 </body></html>`;
 };
 

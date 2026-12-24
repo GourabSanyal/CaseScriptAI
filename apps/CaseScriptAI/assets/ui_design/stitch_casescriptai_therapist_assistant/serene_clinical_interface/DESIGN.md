@@ -140,7 +140,7 @@ Font: **DM Sans** (`assets/fonts/DMSans.ttf`, `useDmSans()` → `FontFamily.sans
 
 "Quiet Therapy Room" — soft minimalism for clinicians documenting encounters. Prefer tonal layers over high-contrast chrome.
 
-**Audience:** Clinicians using CaseScriptAI (record → process → SOAP / sessions).
+**Audience:** Patients, Guardians and Therapists using HereForYou (Companion Chat, Membership, Sessions).
 **Feel:** Composed, focused, unhurried.
 **Direction:** Warm off-white field, sage actions, mist-blue secondary accents; whitespace over density.
 
