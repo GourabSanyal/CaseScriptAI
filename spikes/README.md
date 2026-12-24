@@ -1,7 +1,7 @@
-# CaseScriptAI — Slice S0 Spikes & Bake-offs
+# HereForYou — Slice S0 Spikes & Bake-offs
 
 Out-of-app bake-offs that lock vendor choices before product slices start.
-Canonical specs: [`docs/ARCHITECTURE_CLOUD.md`](../docs/ARCHITECTURE_CLOUD.md) and [`docs/SLICES_PLAN_CLOUD.md`](../docs/SLICES_PLAN_CLOUD.md).
+Canonical specs: [`CONTEXT.md`](../CONTEXT.md), [`docs/adr/`](../docs/adr/), and GitHub PRD issue 21.
 
 ## Tracks
 
