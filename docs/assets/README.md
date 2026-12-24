@@ -1,2 +1,3 @@
-# Placeholder for hacktoberfest-happy-path.gif (H7.2)
-See ../HACKTOBERFEST_DEMO_CAPTURE.md — drop the GIF here after recording.
+# Docs assets
+
+Drop diagrams or captures here when a current Companion Chat doc needs them.
