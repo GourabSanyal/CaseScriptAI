@@ -106,3 +106,17 @@ Workflow skills live in `.ai/skills/` (symlinked from `.cursor/skills/`). Canoni
 | Theme | `src/constants/theme.ts` |
 | Result type | `src/types/result.ts` |
 | Paywall | `src/app/paywall.tsx` |
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `GourabSanyal/CaseScriptAI` (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `CONTEXT.md` + `docs/adr/`. See `docs/agents/domain.md`.
