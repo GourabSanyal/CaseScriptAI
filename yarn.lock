@@ -2258,13 +2258,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@huggingface/jinja@npm:^0.5.0":
-  version: 0.5.6
-  resolution: "@huggingface/jinja@npm:0.5.6"
-  checksum: 10c0/46de4c70ed887454f0958d4acd0513104358a52d07b3e909016354876b3717626d5cf4145e5799454593051e9c60dd7667c8487370cfecf59d2fbb746515b4ad
-  languageName: node
-  linkType: hard
-
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -2820,16 +2813,6 @@ __metadata:
   dependencies:
     semver: "npm:^7.3.5"
   checksum: 10c0/26e376d780f60ff16e874a0ac9bc3399186846baae0b6e1352286385ac134d900cc5dafaded77f38d77f86898fc923ae1cee9d7399f0275b1aa24878915d722b
-  languageName: node
-  linkType: hard
-
-"@op-engineering/op-sqlite@npm:^15.2.5":
-  version: 15.2.5
-  resolution: "@op-engineering/op-sqlite@npm:15.2.5"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/645fb060a774d4bec4ea5b2194af5183c2a8f42193b82b98b84b36f7cc6fc39c7a3d1d9227af8d357b1497abae7c99ada2aaa6dde381105643743e84d4444100
   languageName: node
   linkType: hard
 
@@ -5162,7 +5145,6 @@ __metadata:
     "@livekit/react-native": "npm:3.2.0"
     "@livekit/react-native-expo-plugin": "npm:1.2.0"
     "@livekit/react-native-webrtc": "npm:150.2.0"
-    "@op-engineering/op-sqlite": "npm:^15.2.5"
     "@react-native-community/netinfo": "npm:^12.0.1"
     "@react-navigation/bottom-tabs": "npm:^7.4.0"
     "@react-navigation/elements": "npm:^2.8.1"
@@ -5176,29 +5158,24 @@ __metadata:
     eslint-config-expo: "npm:^57.0.2"
     expo: "npm:~54.0.0"
     expo-asset: "npm:~12.0.12"
-    expo-audio: "npm:~1.1.1"
     expo-auth-session: "npm:~7.0.11"
     expo-build-properties: "npm:~1.0.10"
     expo-constants: "npm:~18.0.13"
     expo-crypto: "npm:~15.0.9"
     expo-dev-client: "npm:~6.0.20"
     expo-device: "npm:~8.0.10"
-    expo-document-picker: "npm:~14.0.8"
     expo-file-system: "npm:~19.0.21"
     expo-font: "npm:~14.0.11"
     expo-glass-effect: "npm:~0.1.9"
     expo-image: "npm:~3.0.11"
     expo-linking: "npm:~8.0.11"
-    expo-print: "npm:~15.0.8"
     expo-router: "npm:~6.0.23"
     expo-secure-store: "npm:~15.0.8"
-    expo-sharing: "npm:~14.0.8"
     expo-splash-screen: "npm:~31.0.13"
     expo-status-bar: "npm:~3.0.9"
     expo-symbols: "npm:~1.0.8"
     expo-system-ui: "npm:~6.0.9"
     expo-web-browser: "npm:~15.0.11"
-    ffmpeg-kit-react-native: "npm:^6.0.2"
     jest: "npm:^29.7.0"
     jest-expo: "npm:~54.0.0"
     livekit-client: "npm:2.26.2"
@@ -5206,8 +5183,6 @@ __metadata:
     react-dom: "npm:19.1.0"
     react-native: "npm:0.81.5"
     react-native-aes-gcm-crypto: "npm:^0.2.2"
-    react-native-executorch: "npm:^0.8.1"
-    react-native-executorch-expo-resource-fetcher: "npm:^0.8.0"
     react-native-gesture-handler: "npm:~2.28.0"
     react-native-mmkv: "npm:^3.1.0"
     react-native-reanimated: "npm:~4.1.1"
@@ -6714,18 +6689,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-audio@npm:~1.1.1":
-  version: 1.1.1
-  resolution: "expo-audio@npm:1.1.1"
-  peerDependencies:
-    expo: "*"
-    expo-asset: "*"
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/3ec687ca239b816097336808c9bd69995149166faf8dd74cb5fe732878843436178cbd1d901642779148df397562ffd36d207d217c801f16c300ab7df24d2208
-  languageName: node
-  linkType: hard
-
 "expo-auth-session@npm:~7.0.11":
   version: 7.0.11
   resolution: "expo-auth-session@npm:7.0.11"
@@ -6835,15 +6798,6 @@ __metadata:
   peerDependencies:
     expo: "*"
   checksum: 10c0/5e18593cd5589687fb26dab37bcad03bbbd76c3cbd54a0c7f894736530b8802ffe5492731d9356a5204aea18a802f7ccf1f0fa6e17b613b4869ded0fc9fa2262
-  languageName: node
-  linkType: hard
-
-"expo-document-picker@npm:~14.0.8":
-  version: 14.0.8
-  resolution: "expo-document-picker@npm:14.0.8"
-  peerDependencies:
-    expo: "*"
-  checksum: 10c0/1ef6aa129397e09269f5f47d6dbe338dc071ca51a24b98ed8bf21c3042c8a9ff806d31e14a9033bbc459ec4953aeb049f0648a083a71db43948255b6c1942e3e
   languageName: node
   linkType: hard
 
@@ -6978,16 +6932,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-print@npm:~15.0.8":
-  version: 15.0.8
-  resolution: "expo-print@npm:15.0.8"
-  peerDependencies:
-    expo: "*"
-    react-native: "*"
-  checksum: 10c0/b9b4ed4df6d3443e30738198b5edc4819806aea328561090ff0d59b566cfd19d9e439f6a2f746df1c975c0727578ad3df5462afcac9bbacb84963b2debecb337
-  languageName: node
-  linkType: hard
-
 "expo-router@npm:~6.0.23":
   version: 6.0.23
   resolution: "expo-router@npm:6.0.23"
@@ -7063,15 +7007,6 @@ __metadata:
   version: 1.0.5
   resolution: "expo-server@npm:1.0.5"
   checksum: 10c0/0da974f733235d457f7ce51e5452f48f203378687f821bdab7159617a491c0192251423a17a7a3a118486e1cbfffff5d5ad31aeeedcf2cfad6412a1bd7e86877
-  languageName: node
-  linkType: hard
-
-"expo-sharing@npm:~14.0.8":
-  version: 14.0.8
-  resolution: "expo-sharing@npm:14.0.8"
-  peerDependencies:
-    expo: "*"
-  checksum: 10c0/64c6f42272b7e762988dbb92af6eabb71bd8229366cdc675cda78513fea39c46c9a46bb250ffaf5587b8361bd824a89820e46771cb5f97fc16bbfc87e3f00518
   languageName: node
   linkType: hard
 
@@ -7281,16 +7216,6 @@ __metadata:
     picomatch:
       optional: true
   checksum: 10c0/e345083c4306b3aed6cb8ec551e26c36bab5c511e99ea4576a16750ddc8d3240e63826cc624f5ae17ad4dc82e68a253213b60d556c11bfad064b7607847ed07f
-  languageName: node
-  linkType: hard
-
-"ffmpeg-kit-react-native@npm:^6.0.2":
-  version: 6.0.2
-  resolution: "ffmpeg-kit-react-native@npm:6.0.2"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/bccb585d89b8f5a53cf20c0c8a034a0bf9dc768916eca41f5b000fea2bea49a8a22e73d9a83585c8a019bd4af98f3a91ce00cabdc7f5400729524e498b53a774
   languageName: node
   linkType: hard
 
@@ -9218,22 +9143,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jsonrepair@npm:^3.12.0":
-  version: 3.13.3
-  resolution: "jsonrepair@npm:3.13.3"
-  bin:
-    jsonrepair: bin/cli.js
-  checksum: 10c0/4b22b62391f011483038864bbef52def459f57a845f53442543aca4b95be1a3495e8abefc706d2e7e8bd858e6fd3869dfbb30f2da3b2642e0024b41e15de37bf
-  languageName: node
-  linkType: hard
-
-"jsonschema@npm:^1.5.0":
-  version: 1.5.0
-  resolution: "jsonschema@npm:1.5.0"
-  checksum: 10c0/c24ddb8d741f02efc0da3ad9b597a275f6b595062903d3edbfaa535c3f9c4c98613df68da5cb6635ed9aeab30d658986fea61d7662fc5b2b92840d5a1e21235e
-  languageName: node
-  linkType: hard
-
 "jsx-ast-utils@npm:^2.4.1 || ^3.0.0":
   version: 3.3.5
   resolution: "jsx-ast-utils@npm:3.3.5"
@@ -10997,13 +10906,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pngjs@npm:^7.0.0":
-  version: 7.0.0
-  resolution: "pngjs@npm:7.0.0"
-  checksum: 10c0/0d4c7a0fd476a9c33df7d0a2a73e1d56537628a668841f6995c2bca070cf30819f9254a64363266bc14ef2fee47659dd3b4f2b18eec7ab65143015139f497b38
-  languageName: node
-  linkType: hard
-
 "possible-typed-array-names@npm:^1.0.0, possible-typed-array-names@npm:^1.1.0":
   version: 1.1.0
   resolution: "possible-typed-array-names@npm:1.1.0"
@@ -11323,35 +11225,6 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/c636c9b6bf7c385f124f7eba9cc5e5eb29ab96f39f16f1e0f5a9c54fb79dfa93f7ecf470e06692af01199a2a48c9765819c57eb21cac82c7eb4dc8953fb8e91d
-  languageName: node
-  linkType: hard
-
-"react-native-executorch-expo-resource-fetcher@npm:^0.8.0":
-  version: 0.8.0
-  resolution: "react-native-executorch-expo-resource-fetcher@npm:0.8.0"
-  peerDependencies:
-    expo: ">=54.0.0"
-    expo-asset: ">=12.0.0"
-    expo-file-system: ">=19.0.0"
-    react-native: "*"
-    react-native-executorch: "*"
-  checksum: 10c0/7750295db4aa5ffe6eff138e3c208ae9aacce64d9e0f83904f1ceb7e393f47c5df19582db0a2417f9330a45d17cd03862470fdddc67f1c075589ff0fea98dd64
-  languageName: node
-  linkType: hard
-
-"react-native-executorch@npm:^0.8.1":
-  version: 0.8.1
-  resolution: "react-native-executorch@npm:0.8.1"
-  dependencies:
-    "@huggingface/jinja": "npm:^0.5.0"
-    jsonrepair: "npm:^3.12.0"
-    jsonschema: "npm:^1.5.0"
-    pngjs: "npm:^7.0.0"
-    zod: "npm:^4.3.6"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/0ac9963997225a91b25ad8765db66f2270cf9e41c004c9a7b78c683c543c91b586823518156e3ee67b42291eaf5debfc4c38d2685ceaa8bf301af52e726cc0b5
   languageName: node
   linkType: hard
 
@@ -13902,13 +13775,6 @@ __metadata:
   version: 4.5.4
   resolution: "zod@npm:4.5.4"
   checksum: 10c0/511a2a4d1a6f875dfdd70a1586989a8b14ef126776cd6218a2c760b9f65f14ef389ec20d92ee1aa4fcb4566d4ff3fa012956044f9dc503510d82e4c756a8ba92
-  languageName: node
-  linkType: hard
-
-"zod@npm:^4.3.6":
-  version: 4.3.6
-  resolution: "zod@npm:4.3.6"
-  checksum: 10c0/860d25a81ab41d33aa25f8d0d07b091a04acb426e605f396227a796e9e800c44723ed96d0f53a512b57be3d1520f45bf69c0cb3b378a232a00787a2609625307
   languageName: node
   linkType: hard
 

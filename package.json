@@ -8,7 +8,6 @@
     "packages/*"
   ],
   "scripts": {
-    "postinstall": "yarn workspace casescriptai run postinstall",
     "cloud:dev": "yarn workspace cloud-api dev",
     "cloud:start": "yarn workspace cloud-api start",
     "cloud:test": "yarn workspace cloud-api test",

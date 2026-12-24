@@ -9,20 +9,10 @@ const liveScreens = [
   'src/app/(auth)/therapist-login.tsx',
   'src/app/(auth)/patient-join.tsx',
   'src/app/(patient)/waiting-room.tsx',
-  'src/app/(app)/record.tsx',
-  'src/app/(app)/queue.tsx',
-  'src/app/(app)/drafts.tsx',
-  'src/app/(app)/account.tsx',
-  'src/app/(app)/demo-note.tsx',
-  'src/app/(app)/processing.tsx',
-  'src/app/(app)/preview.tsx',
-  'src/app/(app)/export.tsx',
   'src/app/cloud/therapist.tsx',
   'src/app/cloud/patient.tsx',
   'src/app/cloud/call.tsx',
-  'src/app/paywall.tsx',
   'src/components/splash-screen.tsx',
-  'src/components/home/home-record-view.tsx',
 ];
 
 describe('UI design guardrails', () => {
@@ -30,11 +20,9 @@ describe('UI design guardrails', () => {
     for (const file of liveScreens) {
       const source = read(file);
       expect(source).toMatch(
-        /ThemedText|ThemedView|AuthScreenShell|HomeRecordView|SplashScreenOverlay|ProcessingView/,
+        /ThemedText|ThemedView|AuthScreenShell|SplashScreenOverlay/,
       );
       expect(source).not.toMatch(/<Text>Screen<\/Text>/);
-      expect(source).not.toMatch(/paywall\.tsx Screen/);
-      expect(source).not.toMatch(/\(app\)\/export\.tsx Screen/);
     }
   });
 
@@ -47,8 +35,6 @@ describe('UI design guardrails', () => {
   it('shows ApiLoader on API-wait screens and keeps chat loader-free', () => {
     expect(read('src/app/(auth)/welcome.tsx')).toMatch(/ApiLoader/);
     expect(read('src/app/(auth)/therapist-login.tsx')).toMatch(/ApiLoader/);
-    expect(read('src/app/(app)/account.tsx')).toMatch(/ApiLoader/);
-    expect(read('src/app/(app)/demo-note.tsx')).toMatch(/ApiLoader/);
     expect(read('src/app/cloud/therapist.tsx')).toMatch(/ApiLoader/);
     expect(read('src/app/cloud/patient.tsx')).toMatch(/ApiLoader/);
     expect(read('src/app/cloud/call.tsx')).toMatch(/ApiLoader/);

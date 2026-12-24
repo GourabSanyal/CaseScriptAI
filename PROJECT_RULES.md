@@ -5,7 +5,7 @@
 > Start: [`CONTEXT.md`](CONTEXT.md) → [`docs/adr/`](docs/adr/) → PRD `gh issue view 21` → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) → [`docs/SLICES.md`](docs/SLICES.md) → **this file** → [`AGENTS.md`](AGENTS.md).
 > Security: [`docs/OWASP_MOBILE_TOP_10.md`](docs/OWASP_MOBILE_TOP_10.md).
 
-`apps/CaseScriptAI/src/app/poc.tsx` remains legacy — never import from it or copy its patterns.
+The on-device note-taker (`poc.tsx`, `(app)/*`, ExecuTorch) was removed in S0.2. Do not restore it.
 
 ---
 

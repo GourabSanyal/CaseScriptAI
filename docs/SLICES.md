@@ -56,7 +56,7 @@ Goal: one clean codebase on the new stack — Serene Clinical UI, no on-device l
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
 | 0.1 | Serene Clinical restyle of all live screens; `ApiLoader` for API actions (not chat); light motion | DONE | `src/__tests__/utils/api-loader.test.ts`, `src/__tests__/constants/theme-tokens.test.ts`, `src/__tests__/ui-design-guardrails.test.ts` | `src/components/{api-loader,secondary-button,brand-mark,gradient-button}.tsx`, `src/constants/{theme,motion}.ts` |
-| 0.2 | Remove legacy on-device product: `poc.tsx`, `explore.tsx`, `(onboarding)/*`, `(app)/*` note-taker, ExecuTorch/FFmpeg services + stores, `paywall.tsx`; drop unused deps | TODO | existing suite green; guardrail test no longer lists removed screens | `src/app/`, `src/services/`, `src/stores/`, `package.json` |
+| 0.2 | Remove legacy on-device product: `poc.tsx`, `explore.tsx`, `(onboarding)/*`, `(app)/*` note-taker, ExecuTorch/FFmpeg services + stores, `paywall.tsx`; drop unused deps | DONE | `src/__tests__/legacy-removal.test.ts`, `src/__tests__/ui-design-guardrails.test.ts`, `src/__tests__/h8-guardrails.test.ts` | `src/app/{_layout,index}.tsx`, `src/services/storage/boot-storage.ts`, `package.json`, `app.json` |
 | 0.3 | Supabase project (Mumbai) + schema migrations for all §7.1 tables (RLS comes in 1.4); env template | TODO | migrations apply cleanly on an empty DB | `apps/cloud-api/src/db/migrations/100_*.sql`, `db/supabase.ts` |
 | 0.4 | Split `c1-routes.ts` into `http/router.ts` + route files; auth middleware verifies Supabase JWT; remove `/dev/login` and invite codes | TODO | `router.test.ts`: 401 without JWT, 200 `/health`, unknown → 404 | `http/router.ts`, `services/auth-token.ts` |
 | 0.5 | Persist `IdempotentJobQueue` to the `jobs` table; `scheduler.ts` tick loop | TODO | existing `job-queue` tests + resume-after-restart case | `services/job-queue.ts`, `services/scheduler.ts` |
@@ -64,9 +64,9 @@ Goal: one clean codebase on the new stack — Serene Clinical UI, no on-device l
 | 0.7 | Remove SOAP (`soap-prompt.ts`, `validate-structured-note.ts`) behind a `summary` module stub so workers still compile | TODO | `llm-worker` tests updated to stub template | `modules/summary/` |
 
 ### Handoff
-- Last done: 0.1 UI restyle (275 tests green); docs reduced to the new MVP; ARCHITECTURE + SLICES written; product renamed to HereForYou (display name, logo, splash, docs).
-- Next step: 0.2 — delete the legacy screens/services listed above, then run `yarn workspace casescriptai test` and `typecheck`.
-- Gotchas: `theme.ts` imports `global.css`, which Jest can't parse — tests read it as text. Lint errors in `poc.tsx`/`explore.tsx` are pre-existing and disappear with 0.2. `.cursor/skills/resume-slice` is a symlink to `.ai/skills/resume-slice`.
+- Last done: 0.2 removed the on-device note-taker, ExecuTorch, FFmpeg, and unused native deps. Remaining routes: welcome, auth, waiting-room, `cloud/*`. Signed-in Therapists land on `/cloud/therapist`. Mobile tests: 25 suites / 74 tests green; typecheck green.
+- Next step: 0.3 — add Supabase (Mumbai) schema migrations for ARCHITECTURE §7.1 tables under `apps/cloud-api/src/db/migrations/100_*.sql` plus `db/supabase.ts` and an env template. RLS waits for 1.4.
+- Gotchas: `theme.ts` imports `global.css`, which Jest can't parse — tests read it as text. Clerk + demo auth stay until S1. MMKV encryption still boots from `_layout`. `react-native-aes-gcm-crypto` is kept for S9 Record cache. Machine disk was nearly full during `yarn install`; leftover native build folders live under `apps/CaseScriptAI/android` and `ios` (gitignored). `.cursor/skills/resume-slice` is a symlink to `.ai/skills/resume-slice`.
 
 ---
 

@@ -18,7 +18,7 @@ export default function TherapistLoginScreen() {
   const onGoogle = async () => {
     const result = await signInWithGoogle();
     if (result.success && useAuthStore.getState().session?.role === 'therapist') {
-      router.replace('/(app)/record');
+      router.replace('/cloud/therapist');
     }
   };
 

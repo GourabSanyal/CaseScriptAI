@@ -17,7 +17,7 @@ import { useToastStore } from '@/stores/toast-store';
 
 import type { ToastVariant } from '@/types/toast';
 
-/** Matches `(app)/_layout` tab content height — keep toast above tabs. */
+/** Keep the toast above typical bottom chrome. */
 const TAB_BAR_CONTENT_HEIGHT = 56;
 /** Lift above Home START / Import so the toast sits in the open mid band. */
 const PRIMARY_ACTIONS_CLEARANCE = 112;

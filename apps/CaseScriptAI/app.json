@@ -39,20 +39,6 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      [
-        "expo-document-picker",
-        {
-          "iCloudContainerEnvironment": "Production"
-        }
-      ],
-      [
-        "expo-audio",
-        {
-          "microphonePermission": "Allow HereForYou to access your microphone.",
-          "enableBackgroundPlayback": true,
-          "enableBackgroundRecording": false
-        }
-      ],
       "expo-router",
       [
         "expo-splash-screen",

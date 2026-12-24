@@ -130,7 +130,7 @@ Every rule below is enforced **on the server** (mobile only displays). "Where" p
 
 ### 3.4 Out of scope (do not build)
 
-Voice chat, RAG, fine-tuning; 3/12-month plans, auto-renew; iPhone, Play/App Store; phone login; Patients viewing summaries; on-call Sessions; chat for under-13s; group sessions; non-IST time zones. Legacy on-device stack (ExecuTorch Whisper/Qwen, `poc.tsx`, `(onboarding)/model-download`, SOAP drafts) is **out of scope** and is removed in S0.
+Voice chat, RAG, fine-tuning; 3/12-month plans, auto-renew; iPhone, Play/App Store; phone login; Patients viewing summaries; on-call Sessions; chat for under-13s; group sessions; non-IST time zones. The legacy on-device stack (ExecuTorch Whisper/Qwen, `poc.tsx`, `(onboarding)/model-download`, SOAP drafts) was out of scope and was removed in S0.2.
 
 ---
 
@@ -554,7 +554,7 @@ flowchart TD
   therapist --> today & hours & patients & record["patients/[id]"] & t_session["session/[id]"] & summary["summary/[id]"] & t_account[account]
 ```
 
-Today: `(auth)/welcome|therapist-login|patient-join|login|signup`, `(patient)/waiting-room`, `cloud/{therapist,patient,call}`, `(app)/*` legacy note-taker, `(onboarding)/*`, `poc.tsx`, `explore.tsx`, `paywall.tsx`. S0 removes legacy; each slice adds its route group.
+Today (after S0.2): `(auth)/welcome|therapist-login|patient-join|login|signup`, `(patient)/waiting-room`, `cloud/{therapist,patient,call}`. Signed-in Therapists are sent to `/cloud/therapist` until S0.6 adds the `(therapist)` group. Each later slice adds its target route group.
 
 Crisis sheet is mounted at root so it can appear over any screen, including unauthenticated ones (B2).
 

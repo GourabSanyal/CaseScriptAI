@@ -12,7 +12,7 @@ export default function PatientLayout() {
 
   if (!hasHydrated) return null;
   if (!session) return <Redirect href="/(auth)/welcome" />;
-  if (session.role !== 'patient') return <Redirect href="/(app)/record" />;
+  if (session.role !== 'patient') return <Redirect href="/cloud/therapist" />;
 
   return (
     <Stack
