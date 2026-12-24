@@ -11,7 +11,8 @@ The tracker doc is the only memory between chats. Never rely on chat history.
 
 1. `CONTEXT.md`: vocabulary. Use its terms exactly.
 2. `docs/adr/`: decisions. Don't re-litigate them; flag conflicts.
-3. `docs/SLICES_PLAN_CLOUD.md`: the tracker. Every slice has a section in this shape:
+3. `docs/ARCHITECTURE.md`: HLD/LLD, decision ledger (`B#`), data model, API, state machines.
+4. `docs/SLICES.md`: the tracker (and GitHub PRD issue 21 for story wording). Every slice has a section in this shape:
 
    ```md
    ## Slice N: <name>
@@ -26,8 +27,8 @@ The tracker doc is the only memory between chats. Never rely on chat history.
    - Gotchas: ...
    ```
 
-4. The slice's GitHub issue (`gh issue view <n> --comments`) and the PRD issue it links to.
-5. `PROJECT_RULES.md` and `AGENTS_CLOUD.md`: TDD steps, layers, commands.
+5. The slice's GitHub issue, if one is linked (`gh issue view <n> --comments`).
+6. `PROJECT_RULES.md` and `AGENTS.md`: TDD steps, layers, commands.
 
 ## Mode: resume (default)
 
