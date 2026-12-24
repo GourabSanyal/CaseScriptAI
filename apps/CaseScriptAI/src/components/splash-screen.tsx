@@ -69,7 +69,7 @@ export function SplashScreenOverlay({ readyToDismiss, onFinish }: SplashScreenOv
             source={require('@/assets/images/leaf-logo.png')}
             style={{ width: logoSize, height: logoSize }}
             contentFit="contain"
-            accessibilityLabel="CaseScriptAI logo"
+            accessibilityLabel="HereForYou logo"
           />
         </Animated.View>
 
@@ -85,7 +85,7 @@ export function SplashScreenOverlay({ readyToDismiss, onFinish }: SplashScreenOv
               titleStyle,
             ]}
           >
-            CaseScriptAI
+            HereForYou
           </Animated.Text>
           <Animated.Text
             style={[

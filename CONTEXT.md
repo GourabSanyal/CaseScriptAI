@@ -1,4 +1,4 @@
-# CaseScriptAI
+# HereForYou
 
 Mental-health support app for India: an AI companion chat for anyone, plus paid one-on-one sessions with a licensed therapist, with AI-written summaries that only the therapist sees.
 

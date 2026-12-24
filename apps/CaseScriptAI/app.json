@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CaseScriptAI",
+    "name": "HereForYou",
     "slug": "CaseScriptAI",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,8 +13,8 @@
       "infoPlist": {
         "UIFileSharingEnabled": true,
         "LSSupportsOpeningDocumentsInPlace": true,
-        "NSMicrophoneUsageDescription": "CaseScriptAI uses the microphone during live therapy sessions.",
-        "NSCameraUsageDescription": "CaseScriptAI uses the camera when video is turned on during a live session."
+        "NSMicrophoneUsageDescription": "HereForYou uses the microphone during live therapy sessions.",
+        "NSCameraUsageDescription": "HereForYou uses the camera when video is turned on during a live session."
       }
     },
     "android": {
@@ -48,7 +48,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow CaseScriptAI to access your microphone.",
+          "microphonePermission": "Allow HereForYou to access your microphone.",
           "enableBackgroundPlayback": true,
           "enableBackgroundRecording": false
         }

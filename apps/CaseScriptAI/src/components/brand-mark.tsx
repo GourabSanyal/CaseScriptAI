@@ -16,11 +16,11 @@ export function BrandMark({ size = 36, showWordmark = true }: BrandMarkProps) {
         source={require('@/assets/images/leaf-logo.png')}
         style={{ width: size, height: size }}
         contentFit="contain"
-        accessibilityLabel="CaseScriptAI logo"
+        accessibilityLabel="HereForYou logo"
       />
       {showWordmark ? (
         <ThemedText type="headlineMd" themeColor="text">
-          CaseScriptAI
+          HereForYou
         </ThemedText>
       ) : null}
     </View>
