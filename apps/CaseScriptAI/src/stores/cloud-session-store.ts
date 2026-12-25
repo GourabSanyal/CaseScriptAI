@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 
 import { describeCloudError, logCloudError } from '@/services/cloud/cloud-config';
-import { devLogin } from '@/services/cloud/cloud-auth-service';
 import { createCloudSession, redeemInviteCode } from '@/services/cloud/cloud-session-service';
 
 type CloudRole = 'therapist' | 'patient';
@@ -20,7 +19,7 @@ interface CloudSessionState {
     baseUrl: string;
     role: CloudRole;
     userId: string;
-    fetchFn?: typeof fetch;
+    token: string;
   }) => Promise<boolean>;
   createSession: (params?: { fetchFn?: typeof fetch }) => Promise<boolean>;
   redeemInvite: (params: { inviteCode: string; fetchFn?: typeof fetch }) => Promise<boolean>;
@@ -47,17 +46,9 @@ const initial = {
 export const useCloudSessionStore = create<CloudSessionState>((set, get) => ({
   ...initial,
 
-  signIn: async ({ baseUrl, role, userId, fetchFn }) => {
-    set({ busy: true, lastError: null });
-    const res = await devLogin({ baseUrl, role, userId, fetchFn });
-    if (!res.success) return fail(set, 'signIn', res.error);
-    set({
-      busy: false,
-      baseUrl,
-      token: res.data.token,
-      role: res.data.role,
-      userId: res.data.userId,
-    });
+  signIn: async ({ baseUrl, role, userId, token }) => {
+    if (!token) return fail(set, 'signIn', 'not_signed_in');
+    set({ busy: false, lastError: null, baseUrl, token, role, userId });
     return true;
   },
 

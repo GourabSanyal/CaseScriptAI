@@ -1,81 +1,63 @@
 import { createAuthStore } from '@/stores/auth-store';
 import { homeHrefForRole } from '@/utils/home-href';
 
-import type { StateStorage } from 'zustand/middleware';
+import type { AuthService } from '@/services/auth/auth-service';
+import type { AuthSession } from '@/types/auth';
 
-const createMemoryStorage = (): StateStorage => {
-  const values = new Map<string, string>();
-  return {
-    getItem: (name) => values.get(name) ?? null,
-    setItem: (name, value) => {
-      values.set(name, value);
-    },
-    removeItem: (name) => {
-      values.delete(name);
-    },
-  };
+const session: AuthSession = {
+  role: 'patient',
+  displayName: 'Ada',
+  token: 'supabase-jwt',
+  userId: 'user-1',
+  createdAt: 1,
 };
 
+const mockService = (overrides: Partial<AuthService> = {}): AuthService => ({
+  signInWithGoogle: async () => ({ success: true, data: session }),
+  restoreSession: async () => ({ success: true, data: session }),
+  signOut: async () => undefined,
+  ...overrides,
+});
+
 describe('auth-store', () => {
-  it('stores therapist session and signs out', () => {
-    const store = createAuthStore(createMemoryStorage());
-    const result = store.getState().signInTherapist({
-      email: 'doc@clinic.com',
-      password: 'secret1',
-    });
+  it('signs in with the mocked Google service', async () => {
+    const store = createAuthStore(mockService());
+    const result = await store.getState().signInWithGoogle();
     expect(result.success).toBe(true);
-    expect(store.getState().session?.role).toBe('therapist');
+    expect(store.getState().session?.token).toBe('supabase-jwt');
+    expect(store.getState().session?.userId).toBe('user-1');
+  });
 
-    store.getState().signOut();
+  it('clears the session on sign out', async () => {
+    const store = createAuthStore(mockService());
+    await store.getState().signInWithGoogle();
+    await store.getState().signOut();
     expect(store.getState().session).toBeNull();
   });
 
-  it('stores patient session from invite join', () => {
-    const store = createAuthStore(createMemoryStorage());
-    const result = store.getState().joinPatient({ inviteCode: 'JOIN-DEMO' });
-    expect(result.success).toBe(true);
-    expect(store.getState().session?.role).toBe('patient');
+  it('restores a session from the mocked service', async () => {
+    const store = createAuthStore(mockService());
+    await store.getState().restoreSession();
+    expect(store.getState().session?.displayName).toBe('Ada');
+    expect(store.getState().hasHydrated).toBe(true);
   });
 
-  it('keeps lastError on invalid therapist login', () => {
-    const store = createAuthStore(createMemoryStorage());
-    store.getState().signInTherapist({ email: 'bad', password: 'x' });
+  it('keeps lastError when Google sign-in fails', async () => {
+    const store = createAuthStore(
+      mockService({
+        signInWithGoogle: async () => ({ success: false, error: 'google_cancelled' }),
+      }),
+    );
+    const result = await store.getState().signInWithGoogle();
+    expect(result.success).toBe(false);
     expect(store.getState().session).toBeNull();
-    expect(store.getState().lastError).toBeTruthy();
-  });
-
-  it('establishes a Clerk-backed therapist session from /me', () => {
-    const store = createAuthStore(createMemoryStorage());
-    store.getState().establishSession({
-      role: 'therapist',
-      displayName: 'Ada Lovelace',
-      token: 'clerk-jwt',
-      userId: 'db-user-1',
-      createdAt: 1,
-    });
-    expect(store.getState().session?.displayName).toBe('Ada Lovelace');
-    expect(store.getState().session?.userId).toBe('db-user-1');
-    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().lastError).toBe('google_cancelled');
   });
 
   it('maps role to the route group home', () => {
-    expect(homeHrefForRole(null)).toBe('/(auth)/welcome');
+    expect(homeHrefForRole(undefined)).toBe('/(auth)/welcome');
+    expect(homeHrefForRole(null)).toBe('/(auth)/age-gate');
     expect(homeHrefForRole('therapist')).toBe('/(therapist)/today');
     expect(homeHrefForRole('patient')).toBe('/(patient)/home');
-  });
-
-  it('clears session on sign out after /me 401 path', () => {
-    const store = createAuthStore(createMemoryStorage());
-    store.getState().establishSession({
-      role: 'therapist',
-      displayName: 'Ada',
-      token: 'clerk-jwt',
-      userId: 'db-user-1',
-      createdAt: 1,
-    });
-    store.getState().setLastError('auth_invalid');
-    store.getState().signOut();
-    expect(store.getState().session).toBeNull();
-    expect(store.getState().lastError).toBeNull();
   });
 });

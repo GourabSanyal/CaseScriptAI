@@ -7,7 +7,6 @@ const read = (rel: string) => readFileSync(path.join(appRoot, rel), 'utf8');
 const liveScreens = [
   'src/app/(auth)/welcome.tsx',
   'src/app/(auth)/therapist-login.tsx',
-  'src/app/(auth)/patient-join.tsx',
   'src/app/(patient)/waiting-room.tsx',
   'src/app/cloud/therapist.tsx',
   'src/app/cloud/patient.tsx',

@@ -10,5 +10,5 @@ export default function LaunchGateScreen() {
   if (!hasHydrated) {
     return null;
   }
-  return <Redirect href={homeHrefForRole(session?.role)} />;
+  return <Redirect href={homeHrefForRole(session ? session.role : undefined)} />;
 }

@@ -259,6 +259,8 @@ src/
 ├── index.ts                      ✅ Supabase JWT verify + pool
 ├── http/
 │   ├── router.ts                 ✅ health, JWT gate, 404
+│   ├── routes-profile.ts         ✅ S1.2 POST /profile
+│   ├── routes-consents.ts        ✅ S1.5 GET/PUT /consents
 │   ├── routes-chat.ts            🆕 /trial, /chat
 │   ├── routes-membership.ts      🆕 /membership, /payments, webhooks
 │   ├── routes-booking.ts         🆕 /availability, /slots, /bookings
@@ -267,6 +269,8 @@ src/
 │   ├── routes-operator.ts        🆕 read-only views + manual actions
 │   └── webhooks.ts               🆕 LiveKit + Razorpay (signature-verified)
 ├── modules/                      domain logic, pure where possible, Result<T>
+│   ├── profile/                  ✅ S1.2 role, age band, Guardian
+│   ├── consents/                 ✅ S1.5 three independent consents
 │   ├── trial/                    🆕 device trial, guest chat claim
 │   ├── chat/                     🆕 context builder, metering
 │   ├── crisis/                   🆕 keyword matcher + classifier orchestration
@@ -294,7 +298,7 @@ src/
 │   └── scheduler.ts              ✅ tick loop (buffer/purge jobs later)
 └── db/
     ├── supabase.ts               ✅ pg pool + env; JWT checked via Auth `/user`
-    └── migrations/               ✅ 100–105 §7.1 tables + job queue; 001–003 unused on Supabase
+    └── migrations/               ✅ 100–105 §7.1 tables + job queue; 110 RLS; 001–003 unused on Supabase
 ```
 
 Removed in S0/S6: `soap-prompt.ts`, `validate-structured-note.ts` (SOAP), `/dev/login`, invite codes (`session_invites`) — Sessions now come from bookings, not invites.
@@ -555,7 +559,7 @@ flowchart TD
   therapist --> today & hours & patients & record["patients/[id]"] & t_session["session/[id]"] & summary["summary/[id]"] & t_account[account]
 ```
 
-Today (after S0.6): `(auth)/welcome|therapist-login|patient-join|login|signup`, `(guest)/trial-chat|trial-ended`, `(patient)/home|chat|membership|book|bookings|account|session/[id]|waiting-room`, `(therapist)/today|hours|patients|patients/[id]|session/[id]|summary/[id]|account`, plus leftover `cloud/{therapist,patient,call}` until S6. Signed-in Therapists go to `/(therapist)/today`; Patients go to `/(patient)/home`.
+Today (after S1.5): `(auth)/welcome|therapist-login|age-gate|guardian|consents|patient-join|login|signup`, `(guest)/trial-chat|trial-ended`, `(patient)/home|chat|membership|book|bookings|account|session/[id]|waiting-room`, `(therapist)/today|hours|patients|patients/[id]|session/[id]|summary/[id]|account`, plus leftover `cloud/{therapist,patient,call}` until S6. Google sign-in uses Supabase Auth; the session JWT lives in secure store. Signed-in Therapists go to `/(therapist)/today`; Patients and Guardians go to `/(auth)/consents` after signup, then `/(patient)/home`. A signed-in user with no role goes to `/(auth)/age-gate`.
 
 Crisis sheet is mounted at root so it can appear over any screen, including unauthenticated ones (B2).
 
@@ -563,7 +567,8 @@ Crisis sheet is mounted at root so it can appear over any screen, including unau
 
 | Store | Service(s) | Owns |
 |---|---|---|
-| `auth-store` ♻️ | `auth-service` (Supabase Auth) | session, role, age band, consents |
+| `auth-store` ♻️ | `auth-service` (Supabase Auth) | session, role |
+| `consent-store` ✅ | `consent-service` | terms, share Chat Summary, record Sessions |
 | `trial-store` 🆕 | `chat-service` | device hash, seconds left |
 | `chat-store` 🆕 | `chat-service` | messages, sending, crisis flag |
 | `crisis-store` 🆕 | static content | sheet visibility (never gated) |
@@ -589,8 +594,10 @@ All routes JSON; auth = `Authorization: Bearer <Supabase JWT>` unless marked. Er
 | `POST /trial/start` | public (device hash) | create/resume Trial | once per device (B5) |
 | `POST /trial/message` | public (device hash) | Guest chat turn | crisis first; 900 s cap; under-13 rejected |
 | `POST /trial/claim` | patient | attach guest chat at signup | within 24 h (B6) |
-| `POST /profile` | auth | role, age band, guardian link | B7 |
-| `PUT /consents` | patient/guardian | set 3 consents | B9 |
+| `POST /profile` | auth | role, age band, guardian link | B7 · ✅ S1.2 |
+
+| `GET /consents` | patient/guardian | read 3 consents | B9 · ✅ S1.5 |
+| `PUT /consents` | patient/guardian | set 3 consents | B9 · ✅ S1.5 |
 | `POST /chat/message` | patient | Member chat turn | crisis → entitlement → LLM; meter (B12, B16) |
 | `GET /chat` | patient | history | |
 | `GET /membership` | patient | balance, credits, refund eligibility | |
@@ -807,7 +814,7 @@ Product name is **HereForYou** (Stitch designs, app display name, logo text, spl
 |---|---|---|
 | GitHub repo, `apps/CaseScriptAI/` folder, `casescriptai` workspace | CaseScriptAI | Optional; any time (update all doc paths + commands together) |
 | Android package / iOS bundle ID | `com.casescriptai.app` / `com.g.casescriptai` | Before the first real APK (S11.7) — changes app identity |
-| Deep-link scheme (`app.json`, Google sign-in hook) | `casescriptai` | With S1.1 (Supabase Google redirect URLs) |
+| Deep-link scheme (`app.json`, Google sign-in hook) | `hereforyou` | Done in S1.1 |
 | Expo `slug`, Gradle `rootProject.name` | CaseScriptAI | With S11.7 |
 | Local storage keys (MMKV, secure store, SQLite) | `casescriptai.*` | Never on live installs without a migration; legacy ones go away in S0.2 |
 | Render service | `casescriptai-cloud-api` | Only with a new service + URL swap |

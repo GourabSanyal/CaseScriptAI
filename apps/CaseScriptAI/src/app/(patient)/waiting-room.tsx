@@ -16,7 +16,7 @@ export default function WaitingRoomScreen() {
   const signOut = useAuthStore((s) => s.signOut);
 
   const onLeave = () => {
-    signOut();
+    void signOut();
     router.replace('/(auth)/welcome');
   };
 

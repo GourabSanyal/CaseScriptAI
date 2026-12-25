@@ -7,38 +7,43 @@ import { GradientButton } from '@/components/gradient-button';
 import { SecondaryButton } from '@/components/secondary-button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useGoogleSignIn } from '@/hooks/use-google-sign-in';
 import { useTheme } from '@/hooks/use-theme';
 import { useWakeDemoApi } from '@/hooks/use-wake-demo-api';
 import { getCloudApiBaseUrl } from '@/services/cloud/cloud-config';
+import { saveProfile } from '@/services/profile-service';
 import { useAuthStore } from '@/stores/auth-store';
+import { useOnboardingStore } from '@/stores/onboarding-store';
 
 export default function WelcomeScreen() {
   const theme = useTheme();
-  const continueTherapistDemo = useAuthStore((s) => s.continueTherapistDemo);
+  const lastError = useAuthStore((s) => s.lastError);
+  const { signInWithGoogle, isBusy } = useGoogleSignIn();
   const { isWaking, isReady, error, retry } = useWakeDemoApi();
 
-  const onTherapistDemo = () => {
-    const result = continueTherapistDemo();
-    if (result.success) router.replace('/(therapist)/today');
+  const onGoogle = async () => {
+    const result = await signInWithGoogle();
+    const session = useAuthStore.getState().session;
+    if (!result.success || !session) return;
+    const ageBand = useOnboardingStore.getState().ageBand ?? '18_plus';
+    const saved = await saveProfile({
+      token: session.token,
+      role: 'patient',
+      ageBand,
+      displayName: session.displayName,
+    });
+    if (!saved.success) {
+      useAuthStore.getState().setLastError(saved.error);
+      return;
+    }
+    useAuthStore.getState().establishSession({ ...session, role: 'patient' });
+    router.replace('/(auth)/consents');
   };
 
   return (
     <AuthScreenShell
       title="Welcome"
-      subtitle="Therapists sign in to run sessions. Patients join with an invite."
-      footer={
-        __DEV__ ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onTherapistDemo}
-            testID="auth-welcome-therapist-demo"
-          >
-            <ThemedText type="linkPrimary" style={styles.center}>
-              Continue as therapist (demo)
-            </ThemedText>
-          </Pressable>
-        ) : null
-      }
+      subtitle="Sign in with Google. Therapists use the same Google flow."
     >
       <ApiLoader busy={isWaking} label="Waking cloud API (~1 min)…" testID="auth-welcome-waking" />
       {error ? (
@@ -57,21 +62,31 @@ export default function WelcomeScreen() {
       ) : null}
 
       <GradientButton
-        onPress={() => router.push('/(auth)/therapist-login')}
-        disabled={!isReady}
-        testID="auth-welcome-therapist"
+        onPress={() => {
+          void onGoogle();
+        }}
+        disabled={!isReady || isBusy}
+        testID="auth-welcome-google"
       >
         <ThemedText type="default" style={{ color: theme.onPrimary }}>
-          I&apos;m a therapist
+          Continue with Google
         </ThemedText>
       </GradientButton>
 
       <SecondaryButton
-        onPress={() => router.push('/(auth)/patient-join')}
+        onPress={() => router.push('/(auth)/age-gate')}
         disabled={!isReady}
-        testID="auth-welcome-patient"
+        testID="auth-welcome-age"
       >
-        <ThemedText type="default">I have an invite</ThemedText>
+        <ThemedText type="default">I need support</ThemedText>
+      </SecondaryButton>
+
+      <SecondaryButton
+        onPress={() => router.push('/(auth)/therapist-login')}
+        disabled={!isReady}
+        testID="auth-welcome-therapist"
+      >
+        <ThemedText type="default">I&apos;m a therapist</ThemedText>
       </SecondaryButton>
 
       {getCloudApiBaseUrl() ? (
@@ -85,18 +100,18 @@ export default function WelcomeScreen() {
         </View>
       ) : null}
 
-      <View style={styles.hint}>
-        <ThemedText type="labelSm" themeColor="textSecondary">
-          Therapists sign in with Google. Patients still join with an invite code.
+      <ApiLoader busy={isBusy} label="Signing in…" testID="auth-welcome-loader" />
+      {lastError ? (
+        <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }} testID="auth-welcome-error">
+          {lastError}
         </ThemedText>
-      </View>
+      ) : null}
     </AuthScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
   hint: { marginTop: Spacing.two },
-  center: { textAlign: 'center' },
   wake: {
     width: '100%',
     alignItems: 'center',

@@ -29,7 +29,7 @@ const removedPaths = [
 const remainingScreens = [
   'src/app/(auth)/welcome.tsx',
   'src/app/(auth)/therapist-login.tsx',
-  'src/app/(auth)/patient-join.tsx',
+  'src/app/(auth)/age-gate.tsx',
   'src/app/(patient)/waiting-room.tsx',
   'src/app/cloud/therapist.tsx',
   'src/app/cloud/patient.tsx',

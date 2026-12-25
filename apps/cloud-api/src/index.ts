@@ -2,6 +2,8 @@ import { resolveBootConfig } from './boot-config.js';
 import { createPool, requireSupabaseEnv } from './db/supabase.js';
 import { createCloudServer } from './http/router.js';
 import { realtimeFromEnv } from './providers/realtime-provider.js';
+import { createPgConsents } from './modules/consents/pg.js';
+import { createPgProfiles } from './modules/profile/pg.js';
 import { verifySupabaseJwt, type UserRole } from './services/auth-token.js';
 import { IdempotentJobQueue } from './services/job-queue.js';
 import { startScheduler } from './services/scheduler.js';
@@ -26,16 +28,24 @@ if (!realtime) {
   );
 }
 
-const pool = createPool(supabase.databaseUrl);
+const pool = await createPool(supabase.databaseUrl);
 const queue = new IdempotentJobQueue(pool);
 await queue.hydrate();
 startScheduler(async () => {
   await queue.flush();
 });
 
+const therapistEmails = (process.env.THERAPIST_EMAILS ?? '')
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 const server = createCloudServer({
   queue,
   realtime: realtime ?? undefined,
+  profiles: createPgProfiles(pool),
+  consents: createPgConsents(pool),
+  therapistEmails,
   verifyAccessToken: (token) =>
     verifySupabaseJwt(token, {
       supabaseUrl: supabase.supabaseUrl,
@@ -46,7 +56,7 @@ const server = createCloudServer({
           [userId],
         );
         const role = row.rows[0]?.role;
-        return role === 'therapist' || role === 'patient' ? role : null;
+        return role === 'therapist' || role === 'patient' || role === 'guardian' ? role : null;
       },
     }),
 });

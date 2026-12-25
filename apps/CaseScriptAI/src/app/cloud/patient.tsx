@@ -8,6 +8,7 @@ import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { resolveCloudApiConfig } from '@/services/cloud/cloud-config';
+import { useAuthStore } from '@/stores/auth-store';
 import { useCloudSessionStore } from '@/stores/cloud-session-store';
 import { useLiveCallStore } from '@/stores/live-call-store';
 
@@ -36,7 +37,13 @@ export default function CloudPatientScreen() {
   const signedIn = role === 'patient' && token;
 
   const onSignIn = async () => {
-    await useCloudSessionStore.getState().signIn({ baseUrl, role: 'patient', userId: userId.trim() });
+    const session = useAuthStore.getState().session;
+    await useCloudSessionStore.getState().signIn({
+      baseUrl,
+      role: 'patient',
+      userId: session?.userId ?? userId.trim(),
+      token: session?.token ?? '',
+    });
   };
 
   const onJoin = async () => {

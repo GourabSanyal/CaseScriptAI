@@ -1,4 +1,3 @@
-import { ClerkProvider } from '@clerk/expo';
 import {
   DarkTheme,
   DefaultTheme,
@@ -10,22 +9,13 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Text, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { ClerkSessionBridge } from '@/components/auth/clerk-session-bridge';
 import { SplashScreenOverlay } from '@/components/splash-screen';
 import { ToastHost } from '@/components/toast/toast-host';
 import { useCallAudioPresenceToast } from '@/hooks/use-call-audio-presence-toast';
 import { useDmSans } from '@/hooks/use-dm-sans';
-import { clerkTokenCache } from '@/services/auth/clerk-token-cache';
 import { bootAppStorage } from '@/services/storage/boot-storage';
+import { useAuthStore } from '@/stores/auth-store';
 import { setToastsReady } from '@/stores/toast-store';
-
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
-
-if (!publishableKey) {
-  throw new Error(
-    'Missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY. Add your key to .env.\nRun: 1) clerk auth login  2) clerk link  3) clerk env pull — then restart the dev server.',
-  );
-}
 
 ExpoSplashScreen.preventAutoHideAsync().catch(() => {
   // Native splash may already be hidden during fast reload.
@@ -46,6 +36,8 @@ export default function RootLayout() {
   const { loaded: fontsLoaded, error: fontError } = useDmSans();
   const [showSplash, setShowSplash] = useState(true);
   const [storageReady, setStorageReady] = useState(false);
+  const restoreSession = useAuthStore((s) => s.restoreSession);
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
 
   useEffect(() => {
     if (!fontsLoaded) return;
@@ -53,9 +45,14 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
   useEffect(() => {
-    if (!fontsLoaded || !storageReady) return;
+    if (!storageReady) return;
+    void restoreSession();
+  }, [storageReady, restoreSession]);
+
+  useEffect(() => {
+    if (!fontsLoaded || !storageReady || !hasHydrated) return;
     ExpoSplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsLoaded, storageReady]);
+  }, [fontsLoaded, storageReady, hasHydrated]);
 
   const handleSplashFinish = useCallback(() => {
     setShowSplash(false);
@@ -73,21 +70,18 @@ export default function RootLayout() {
   if (!fontsLoaded || !storageReady) return null;
 
   return (
-    <ClerkProvider publishableKey={publishableKey} tokenCache={clerkTokenCache}>
-      <ClerkSessionBridge />
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <AppChrome>
-            {!showSplash ? <Slot /> : null}
-            {showSplash ? (
-              <SplashScreenOverlay
-                readyToDismiss
-                onFinish={handleSplashFinish}
-              />
-            ) : null}
-          </AppChrome>
-        </ThemeProvider>
-      </GestureHandlerRootView>
-    </ClerkProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <AppChrome>
+          {!showSplash ? <Slot /> : null}
+          {showSplash ? (
+            <SplashScreenOverlay
+              readyToDismiss
+              onFinish={handleSplashFinish}
+            />
+          ) : null}
+        </AppChrome>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

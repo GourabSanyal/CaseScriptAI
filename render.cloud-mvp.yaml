@@ -26,6 +26,8 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      - key: THERAPIST_EMAILS
+        sync: false
       - key: LIVEKIT_URL
         sync: false
       - key: LIVEKIT_API_KEY

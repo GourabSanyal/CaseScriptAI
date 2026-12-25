@@ -17,6 +17,9 @@ export default function AuthLayout() {
     >
       <Stack.Screen name="welcome" />
       <Stack.Screen name="therapist-login" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="age-gate" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="guardian" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="consents" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="patient-join" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="login" />
       <Stack.Screen name="signup" />

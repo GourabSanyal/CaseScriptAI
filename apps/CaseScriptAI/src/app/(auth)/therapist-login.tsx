@@ -6,20 +6,32 @@ import { AuthScreenShell } from '@/components/auth/auth-screen-shell';
 import { GradientButton } from '@/components/gradient-button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTherapistGoogleSignIn } from '@/hooks/use-therapist-google-sign-in';
+import { useGoogleSignIn } from '@/hooks/use-google-sign-in';
 import { useTheme } from '@/hooks/use-theme';
+import { saveProfile } from '@/services/profile-service';
 import { useAuthStore } from '@/stores/auth-store';
+import { homeHrefForRole } from '@/utils/home-href';
 
 export default function TherapistLoginScreen() {
   const theme = useTheme();
   const lastError = useAuthStore((s) => s.lastError);
-  const { signInWithGoogle, isBusy } = useTherapistGoogleSignIn();
+  const { signInWithGoogle, isBusy } = useGoogleSignIn();
 
   const onGoogle = async () => {
     const result = await signInWithGoogle();
-    if (result.success && useAuthStore.getState().session?.role === 'therapist') {
-      router.replace('/(therapist)/today');
+    const session = useAuthStore.getState().session;
+    if (!result.success || !session) return;
+    const saved = await saveProfile({
+      token: session.token,
+      role: 'therapist',
+      displayName: session.displayName,
+    });
+    if (!saved.success) {
+      useAuthStore.getState().setLastError(saved.error);
+      return;
     }
+    useAuthStore.getState().establishSession({ ...session, role: 'therapist' });
+    router.replace(homeHrefForRole('therapist'));
   };
 
   return (

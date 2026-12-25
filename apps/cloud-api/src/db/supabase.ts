@@ -1,3 +1,4 @@
+import { lookup, resolve6 } from 'node:dns/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,11 +48,32 @@ export const requireSupabaseEnv = (): {
 
 export type DbPool = pg.Pool;
 
+/** Direct Supabase hosts are IPv6-only; macOS getaddrinfo can miss AAAA. */
+const withResolvedHost = async (databaseUrl: string): Promise<string> => {
+  try {
+    const url = new URL(databaseUrl);
+    if (!url.hostname) return databaseUrl;
+    try {
+      await lookup(url.hostname);
+      return databaseUrl;
+    } catch {
+      const [addr] = await resolve6(url.hostname);
+      if (!addr) return databaseUrl;
+      url.hostname = `[${addr}]`;
+      return url.toString();
+    }
+  } catch {
+    return databaseUrl;
+  }
+};
+
 /** Service-role Postgres pool. User-scoped JWT client waits for slice 0.4. */
-export const createPool = (databaseUrl = requireSupabaseEnv().databaseUrl): DbPool =>
-  new Pool({
-    connectionString: databaseUrl,
+export const createPool = async (databaseUrl = requireSupabaseEnv().databaseUrl): Promise<DbPool> => {
+  const connectionString = await withResolvedHost(databaseUrl);
+  return new Pool({
+    connectionString,
     ssl: databaseUrl.includes('localhost') ? undefined : { rejectUnauthorized: false },
   });
+};
 
 export { packageRoot };

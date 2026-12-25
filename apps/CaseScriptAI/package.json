@@ -15,7 +15,6 @@
     "prebuild": "npx expo prebuild --clean"
   },
   "dependencies": {
-    "@clerk/expo": "^4.10.1",
     "@expo/vector-icons": "^15.0.2",
     "@livekit/react-native": "3.2.0",
     "@livekit/react-native-expo-plugin": "1.2.0",
@@ -58,13 +57,6 @@
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.5.1",
     "zustand": "^5.0.11"
-  },
-  "expo": {
-    "autolinking": {
-      "exclude": [
-        "@clerk/expo"
-      ]
-    }
   },
   "devDependencies": {
     "@types/dom-mediacapture-record": "^1",

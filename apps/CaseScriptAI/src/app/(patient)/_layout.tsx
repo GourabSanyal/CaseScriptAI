@@ -13,7 +13,9 @@ export default function PatientLayout() {
 
   if (!hasHydrated) return null;
   if (!session) return <Redirect href="/(auth)/welcome" />;
-  if (session.role !== 'patient') return <Redirect href={homeHrefForRole(session.role)} />;
+  if (session.role !== 'patient' && session.role !== 'guardian') {
+    return <Redirect href={homeHrefForRole(session.role)} />;
+  }
 
   return (
     <Stack
@@ -24,6 +26,7 @@ export default function PatientLayout() {
       }}
     >
       <Stack.Screen name="home" />
+      <Stack.Screen name="account" />
       <Stack.Screen name="waiting-room" />
     </Stack>
   );

@@ -11,7 +11,7 @@ const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
 describe('S0.5 persisted job queue', { skip: !hasDatabaseUrl }, () => {
   it('reloads a queued job after a new queue instance (resume-after-restart)', async () => {
     await runMigrations();
-    const pool = createPool();
+    const pool = await createPool();
     const ref = `s0-5-${Date.now()}`;
     try {
       const first = new IdempotentJobQueue(pool);

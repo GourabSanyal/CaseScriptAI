@@ -19,7 +19,7 @@
 | Slice | Name | Status | Depends on |
 |---|---|---|---|
 | S0 | Foundation & cleanup | DONE | — |
-| S1 | Auth, roles & consent | TODO | S0 |
+| S1 | Auth, roles & consent | IN PROGRESS | S0 |
 | S2 | Crisis Response | TODO | S0 |
 | S3 | Guest Trial & Companion Chat | TODO | S1, S2 |
 | S4 | Membership & payments | TODO | S1 |
@@ -74,7 +74,7 @@ Goal: one clean codebase on the new stack — Serene Clinical UI, no on-device l
 ---
 
 ## Slice 1: Auth, roles & consent
-Status: TODO
+Status: IN PROGRESS
 Branch: feat/s1-auth-consent
 Issue: —
 Depends on: Slice 0
@@ -83,17 +83,17 @@ Decisions: B7, B8, B9, B10, B11 · ARCHITECTURE §7.2, §9.
 
 | Sub | Description | Status | Tests | Impl |
 |---|---|---|---|---|
-| 1.1 | Mobile Google sign-in via Supabase Auth; replace Clerk + `cloud-auth-service`; session kept in secure store; switch deep-link scheme to `hereforyou` (ARCHITECTURE §14) | TODO | `auth-store` sign-in/out/restore with mocked service | `services/auth-service.ts`, `stores/auth-store.ts` |
-| 1.2 | `POST /profile`: role, age band, Guardian link; Therapist role only via server allow-list | TODO | `profile.test.ts`: non-allow-listed Therapist → 403; minor needs Guardian | `modules/profile/` |
-| 1.3 | Age gate + Guardian screens (under 18 → Guardian creates account; under 13 → chat disabled) | TODO | store test: age band → next route | `(auth)/age-gate`, `(auth)/guardian` |
-| 1.4 | RLS policies for every table per §7.2 + explicit access tests | TODO | `rls.test.ts`: Therapist A cannot read Patient of B; operator cannot read chats/summaries/notes/records; notes author-only | `migrations/110_rls.sql` |
-| 1.5 | `PUT /consents` (terms, share Chat Summary, record Sessions) + consent screen + recording toggle in account | TODO | `consents.test.ts`: each independent; revoking recording persists | `(auth)/consents`, `(patient)/account` |
-| 1.6 | Truthful privacy copy (encryption, Therapist-only, AI processing) + "request data copy/deletion" email link | TODO | manual | `(patient)/account` |
+| 1.1 | Mobile Google sign-in via Supabase Auth; replace Clerk + `cloud-auth-service`; session kept in secure store; switch deep-link scheme to `hereforyou` (ARCHITECTURE §14) | DONE | `src/__tests__/stores/auth-store.test.ts`, `src/__tests__/services/auth/auth-service.test.ts` | `services/auth-service.ts`, `services/auth/auth-storage.ts`, `stores/auth-store.ts` |
+| 1.2 | `POST /profile`: role, age band, Guardian link; Therapist role only via server allow-list | DONE | `apps/cloud-api/src/__tests__/profile.test.ts` | `modules/profile/`, `http/routes-profile.ts` |
+| 1.3 | Age gate + Guardian screens (under 18 → Guardian creates account; under 13 → chat disabled) | DONE | `src/__tests__/utils/age-gate.test.ts` | `(auth)/age-gate.tsx`, `(auth)/guardian.tsx`, `utils/age-gate.ts` |
+| 1.4 | RLS policies for every table per §7.2 + explicit access tests | DONE | `apps/cloud-api/src/__tests__/rls.test.ts` | `migrations/110_rls.sql` |
+| 1.5 | `PUT /consents` (terms, share Chat Summary, record Sessions) + consent screen + recording toggle in account | DONE | `apps/cloud-api/src/__tests__/consents.test.ts`, `src/__tests__/stores/consent-store.test.ts` | `modules/consents/`, `http/routes-consents.ts`, `(auth)/consents.tsx`, `(patient)/account.tsx` |
+| 1.6 | Truthful privacy copy (encryption, Therapist-only, AI processing) + "request data copy/deletion" email link | IN PROGRESS | Test plan: manual — account screen states HTTPS + Mumbai storage, Therapist-only clinical access, hosted AI processing, and opens a data copy/deletion email. | `(patient)/account` |
 
 ### Handoff
-- Last done: —
-- Next step: 1.1
-- Gotchas: Therapist uses the same Google flow; role comes from the allow-list, never from the client.
+- Last done: 1.1–1.5 DONE. 1.6 Account privacy copy + data-request links are implemented in `(patient)/account.tsx` but not manually checked. Tests green: `yarn cloud:test` 45 passed; `yarn workspace casescriptai test` 24 suites / 70 passed.
+- Next step: On a physical Android phone, open Patient Account and confirm the privacy copy (HTTPS/Mumbai, Therapist-only clinical access, hosted AI) and that both data-request links open mail. Then mark 1.6 and Slice 1 `DONE` in this file, open a PR from `feat/s1-auth-consent` into `dev`, and set PRD issue 21 Build progress Slice 1 to `Done` with that PR link.
+- Gotchas: 1.6 stays `IN PROGRESS` until that phone check. Use Session pooler `DATABASE_URL` on this Mac (direct host is IPv6-only); current pooler host is `aws-0-eu-west-1`, while docs still say Mumbai. Phone Google sign-in still needs `EXPO_PUBLIC_SUPABASE_URL` + anon key in `apps/CaseScriptAI/.env`, Google provider, and redirect `hereforyou://auth/callback`. `THERAPIST_EMAILS` is comma-separated on cloud-api only; as of this pause `apps/cloud-api/.env` still has no `THERAPIST_EMAILS` line. Data-request mail needs `EXPO_PUBLIC_DATA_REQUEST_EMAIL`. Licence verification via government APIs is backlog #23 / 11.8, not Slice 1. API still uses the table-owner pool, so RLS is proven by `rls.test.ts`, not by HTTP. Do not commit `.env` files.
 
 ---
 
@@ -318,6 +318,7 @@ Decisions: B33, B35 + "Before real Patients" gates (ARCHITECTURE §2).
 | 11.5 | Provider terms allow mental-health data and exclude training; replace free-tier accounts | TODO | — | Render env |
 | 11.6 | End-to-end manual run on a physical Android phone against the Stitch designs | TODO | checklist | — |
 | 11.7 | Rename technical IDs to HereForYou before the first real APK: Android package, Expo slug, Gradle project (ARCHITECTURE §14) | TODO | build + install fresh; Maestro `appId` updated | `app.json`, `android/`, `.maestro/smoke.yaml` |
+| 11.8 | Verify Therapist licence via government APIs before granting Therapist role; `THERAPIST_EMAILS` stays until then | TODO | licence check rejects unverified sign-in | issue [#23](https://github.com/GourabSanyal/CaseScriptAI/issues/23) |
 
 ### Handoff
 - Last done: —

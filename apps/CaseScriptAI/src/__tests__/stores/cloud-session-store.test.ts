@@ -11,10 +11,9 @@ describe('UI v0 cloud-session-store', () => {
     useCloudSessionStore.getState().reset();
   });
 
-  it('therapist signs in with dev login, creates a session and exposes the invite code', async () => {
+  it('therapist signs in with the Supabase session, creates a session and exposes the invite code', async () => {
     const fetchFn = jest
       .fn()
-      .mockResolvedValueOnce(jsonResponse(200, { token: 'th.jwt', role: 'therapist', userId: 'th_1' }))
       .mockResolvedValueOnce(
         jsonResponse(201, { id: 'sess_1', therapistId: 'th_1', patientId: null, status: 'scheduled', inviteCode: 'AB12CD34', inviteExpiresAt: 1 }),
       );
@@ -22,7 +21,7 @@ describe('UI v0 cloud-session-store', () => {
 
     const signedIn = await useCloudSessionStore
       .getState()
-      .signIn({ baseUrl: BASE, role: 'therapist', userId: 'th_1', fetchFn: fetchTyped });
+      .signIn({ baseUrl: BASE, role: 'therapist', userId: 'th_1', token: 'th.jwt' });
     expect(signedIn).toBe(true);
     expect(useCloudSessionStore.getState().token).toBe('th.jwt');
 
@@ -35,14 +34,13 @@ describe('UI v0 cloud-session-store', () => {
   it('patient redeems an invite and gets the session id to join', async () => {
     const fetchFn = jest
       .fn()
-      .mockResolvedValueOnce(jsonResponse(200, { token: 'pt.jwt', role: 'patient', userId: 'pt_1' }))
       .mockResolvedValueOnce(
         jsonResponse(200, { session: { id: 'sess_9', status: 'live', patientId: 'pt_1', inviteCode: 'AB12CD34', inviteExpiresAt: 1 }, idempotent: false }),
       );
 
     await useCloudSessionStore
       .getState()
-      .signIn({ baseUrl: BASE, role: 'patient', userId: 'pt_1', fetchFn: fetchFn as unknown as typeof fetch });
+      .signIn({ baseUrl: BASE, role: 'patient', userId: 'pt_1', token: 'pt.jwt' });
     const ok = await useCloudSessionStore
       .getState()
       .redeemInvite({ inviteCode: 'ab12cd34', fetchFn: fetchFn as unknown as typeof fetch });

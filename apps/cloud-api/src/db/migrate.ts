@@ -6,7 +6,7 @@ import { createPool, packageRoot } from './supabase.js';
 const migrationsDir = path.join(packageRoot, 'src/db/migrations');
 
 export const runMigrations = async (): Promise<string[]> => {
-  const pool = createPool();
+  const pool = await createPool();
   const applied: string[] = [];
   try {
     await pool.query(`

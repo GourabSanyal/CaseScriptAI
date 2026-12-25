@@ -45,9 +45,9 @@ describe('S0.3 Supabase schema', () => {
     assert.doesNotMatch(example, /EXPO_PUBLIC_SUPABASE|EXPO_PUBLIC_DATABASE/);
   });
 
-  it('100_*.sql create every §7.1 table and do not enable RLS', () => {
+  it('100_*.sql create every §7.1 table and leave RLS to 110', () => {
     const files = readdirSync(migrationsDir)
-      .filter((name) => /^1\d{2}_.+\.sql$/.test(name))
+      .filter((name) => /^10\d_.+\.sql$/.test(name))
       .sort();
     assert.ok(files.length > 0, 'missing 100_*.sql migrations');
     const sql = files.map((name) => readFileSync(join(migrationsDir, name), 'utf8')).join('\n');
@@ -75,7 +75,7 @@ describe('S0.3 migrations apply on Mumbai Postgres', { skip: !hasDatabaseUrl }, 
     const second = await runMigrations();
     assert.deepEqual(second, []);
 
-    const pool = createPool();
+    const pool = await createPool();
     try {
       const applied = await pool.query<{ id: string }>(
         'SELECT id FROM schema_migrations ORDER BY id',
