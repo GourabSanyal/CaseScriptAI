@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiLoader } from '@/components/api-loader';
@@ -7,7 +7,6 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { openDataRequest } from '@/services/data-request';
 import { useAuthStore } from '@/stores/auth-store';
 import { useConsentStore } from '@/stores/consent-store';
 
@@ -19,7 +18,6 @@ export default function AccountScreen() {
   const save = useConsentStore((s) => s.save);
   const lastError = useConsentStore((s) => s.lastError);
   const [busy, setBusy] = useState(false);
-  const [mailError, setMailError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session) return;
@@ -31,11 +29,6 @@ export default function AccountScreen() {
     setBusy(true);
     await save(session.token, { recordSessions });
     setBusy(false);
-  };
-
-  const onMail = async (kind: 'copy' | 'deletion') => {
-    const result = await openDataRequest(kind);
-    setMailError(result.success ? null : result.error);
   };
 
   return (
@@ -65,26 +58,10 @@ export default function AccountScreen() {
             Companion Chat replies and Therapist summaries are produced by hosted AI providers.
             Session audio is recorded only when recording is on.
           </ThemedText>
-          <Pressable
-            onPress={() => {
-              void onMail('copy');
-            }}
-            testID="account-data-copy"
-          >
-            <ThemedText type="linkPrimary">Request a copy of my data</ThemedText>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              void onMail('deletion');
-            }}
-            testID="account-data-deletion"
-          >
-            <ThemedText type="linkPrimary">Request deletion of my data</ThemedText>
-          </Pressable>
           <ApiLoader busy={busy} label="Saving…" />
-          {lastError || mailError ? (
+          {lastError ? (
             <ThemedText type="labelSm" style={{ color: theme.statusFailedFg }}>
-              {lastError ?? mailError}
+              {lastError}
             </ThemedText>
           ) : null}
         </ScrollView>
