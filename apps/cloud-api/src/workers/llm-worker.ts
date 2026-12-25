@@ -1,15 +1,11 @@
 import type { LlmProvider } from '../providers/llm-provider.js';
 import { LlmRateLimitError } from '../providers/llm-provider.js';
 import {
-  buildSectionSummaryPrompt,
-  buildSoapSystemPrompt,
-  buildSoapUserPrompt,
-  type StructuredSoapNote,
-} from '../services/soap-prompt.js';
-import {
-  hasHallucinatedVitals,
-  validateStructuredNote,
-} from '../services/validate-structured-note.js';
+  buildChunkSummaryPrompt,
+  buildSessionSummaryPrompt,
+  validateSummary,
+  type SessionSummaryStub,
+} from '../modules/summary/stub.js';
 
 export const DEFAULT_CHUNK_CHARS = 6_000;
 
@@ -28,7 +24,7 @@ export interface LlmWorkerDeps {
   llm: LlmProvider;
   saveNote: (record: {
     sessionId: string;
-    soap: StructuredSoapNote;
+    body: SessionSummaryStub;
     provider: string;
   }) => Promise<void>;
   onStatus: (sessionId: string, status: 'llm_running' | 'pdf_running' | 'failed', reasonCode?: string) => void;
@@ -58,7 +54,7 @@ async function generateWithRetry(
 export async function runLlmWorkerJob(
   input: { sessionId: string; transcript: string },
   deps: LlmWorkerDeps,
-): Promise<{ ok: true; note: StructuredSoapNote } | { ok: false; code: string }> {
+): Promise<{ ok: true; note: SessionSummaryStub } | { ok: false; code: string }> {
   deps.onStatus(input.sessionId, 'llm_running');
   const maxInvalid = deps.maxInvalidRetries ?? 2;
   const sleepFn = deps.sleepFn ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -74,8 +70,8 @@ export async function runLlmWorkerJob(
         const summary = await generateWithRetry(
           deps.llm,
           {
-            system: 'You summarize therapy transcript chunks accurately.',
-            user: buildSectionSummaryPrompt(chunks[i], i, chunks.length),
+            system: 'You summarize transcript chunks. Report only. Do not diagnose.',
+            user: buildChunkSummaryPrompt(chunks[i], i, chunks.length),
             jsonMode: false,
           },
           3,
@@ -91,25 +87,21 @@ export async function runLlmWorkerJob(
       const raw = await generateWithRetry(
         deps.llm,
         {
-          system: buildSoapSystemPrompt(),
-          user: buildSoapUserPrompt(sourceForFinal),
+          system: 'Return only JSON for a Session Summary. Report, do not diagnose.',
+          user: buildSessionSummaryPrompt(sourceForFinal),
           jsonMode: true,
         },
         3,
         sleepFn,
       );
-      const validated = validateStructuredNote(raw);
+      const validated = validateSummary(raw);
       if (!validated.ok) {
         lastCode = validated.code;
         continue;
       }
-      if (hasHallucinatedVitals(validated.note, input.transcript)) {
-        lastCode = 'hallucinated_vitals';
-        continue;
-      }
       await deps.saveNote({
         sessionId: input.sessionId,
-        soap: validated.note,
+        body: validated.note,
         provider: deps.llm.name,
       });
       deps.onStatus(input.sessionId, 'pdf_running');

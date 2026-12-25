@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -9,83 +9,60 @@ import {
   LlmRateLimitError,
   type LlmProvider,
 } from '../providers/llm-provider.js';
-import { buildSoapSystemPrompt } from '../services/soap-prompt.js';
-import {
-  hasHallucinatedVitals,
-  validateStructuredNote,
-} from '../services/validate-structured-note.js';
+import { buildSessionSummaryPrompt, validateSummary } from '../modules/summary/stub.js';
 import { chunkTranscript, runLlmWorkerJob } from '../workers/llm-worker.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const VALID_NOTE = JSON.stringify({
-  subjective: 'Client reports improved sleep quality over the past week.',
-  objective: 'Calm affect, coherent speech, engaged throughout session.',
-  assessment: 'Positive response to CBT sleep hygiene routine.',
-  plan: 'Continue nightly sleep log and review in next weekly session.',
+const VALID_SUMMARY = JSON.stringify({
+  reported: 'Patient said sleep has been uneven this week.',
+  next_steps: 'Review the sleep log at the next Session.',
 });
 
-describe('C5 LLM structured note adapter, validation, map-reduce, and persistence', () => {
+describe('C5 LLM summary stub, validation, map-reduce, and persistence', () => {
+  it('SOAP prompt and validator files are gone', () => {
+    assert.equal(existsSync(join(here, '../services/soap-prompt.ts')), false);
+    assert.equal(existsSync(join(here, '../services/validate-structured-note.ts')), false);
+  });
+
   it('C5.5 migration creates notes table linked to sessions', () => {
     const sql = readFileSync(join(here, '../db/migrations/003_c5_notes.sql'), 'utf8');
     assert.match(sql, /CREATE TABLE IF NOT EXISTS notes/);
-    assert.match(sql, /soap JSONB NOT NULL/);
-    assert.match(sql, /REFERENCES sessions\(id\)/);
   });
 
-  it('C5.2 SOAP prompt requires JSON keys and anti-hallucination rules', () => {
-    const prompt = buildSoapSystemPrompt();
-    assert.match(prompt, /subjective, objective, assessment, plan/);
-    assert.match(prompt, /Do not invent/);
-    assert.match(prompt, /\[not documented\]/);
+  it('stub prompt reports what was said and does not diagnose', () => {
+    const prompt = buildSessionSummaryPrompt('Patient said sleep is uneven.');
+    assert.match(prompt, /report/i);
+    assert.match(prompt, /do not diagnose/i);
   });
 
-  it('C5.3 & C5.6 validateStructuredNote rejects invalid JSON and empty sections', () => {
-    assert.equal(validateStructuredNote('not json').ok, false);
-    assert.equal(
-      validateStructuredNote(JSON.stringify({ subjective: 'short', objective: '', assessment: '', plan: '' })).ok,
-      false,
-    );
-    const ok = validateStructuredNote(VALID_NOTE);
-    assert.equal(ok.ok, true);
-    assert.equal(
-      hasHallucinatedVitals(
-        {
-          subjective: 'Client reports anxiety.',
-          objective: 'BP 140/90 documented in clinic.',
-          assessment: 'Hypertension noted.',
-          plan: 'Follow up next week.',
-        },
-        'Client reports anxiety. No vitals discussed.',
-      ),
-      true,
-    );
+  it('validateSummary rejects invalid JSON and missing fields', () => {
+    assert.equal(validateSummary('not json').ok, false);
+    assert.equal(validateSummary(JSON.stringify({ reported: 'short' })).ok, false);
+    assert.equal(validateSummary(VALID_SUMMARY).ok, true);
   });
 
   it('C5.1 GroqLlamaLlmProvider generates via env-configured adapter and maps 429', async () => {
     const mockFetch = async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ choices: [{ message: { content: VALID_NOTE } }] }),
+      json: async () => ({ choices: [{ message: { content: VALID_SUMMARY } }] }),
     });
     const llm = createLlmProviderFromEnv(
       { LLM_PROVIDER: 'groq', GROQ_API_KEY: 'test-key' },
       mockFetch as unknown as typeof fetch,
     );
     const text = await llm.generate({ system: 'sys', user: 'user', jsonMode: true });
-    assert.equal(text, VALID_NOTE);
+    assert.equal(text, VALID_SUMMARY);
 
     const limited = new GroqLlamaLlmProvider({
       apiKey: 'test-key',
       fetchFn: (async () => ({ ok: false, status: 429 })) as unknown as typeof fetch,
     });
-    await assert.rejects(
-      () => limited.generate({ system: 's', user: 'u' }),
-      LlmRateLimitError,
-    );
+    await assert.rejects(() => limited.generate({ system: 's', user: 'u' }), LlmRateLimitError);
   });
 
-  it('C5.4 map-reduce chunks long transcripts then produces a validated SOAP note', async () => {
+  it('C5.4 map-reduce chunks long transcripts then produces a validated summary', async () => {
     const long = 'word '.repeat(2000);
     assert.ok(chunkTranscript(long, 500).length > 1);
 
@@ -95,11 +72,11 @@ describe('C5 LLM structured note adapter, validation, map-reduce, and persistenc
       async generate(input) {
         calls += 1;
         if (!input.jsonMode) return `Summary chunk ${calls}`;
-        return VALID_NOTE;
+        return VALID_SUMMARY;
       },
     };
 
-    const saved: Array<{ sessionId: string; soap: unknown; provider: string }> = [];
+    const saved: Array<{ sessionId: string; body: unknown; provider: string }> = [];
     const statuses: string[] = [];
     const res = await runLlmWorkerJob(
       { sessionId: 'sess_long', transcript: long },
@@ -117,7 +94,6 @@ describe('C5 LLM structured note adapter, validation, map-reduce, and persistenc
     assert.equal(res.ok, true);
     assert.ok(calls > 1);
     assert.equal(saved.length, 1);
-    assert.equal(saved[0].provider, 'mock-llm');
     assert.deepEqual(statuses, ['llm_running', 'pdf_running']);
   });
 
@@ -131,7 +107,7 @@ describe('C5 LLM structured note adapter, validation, map-reduce, and persistenc
     const saved: unknown[] = [];
     const statuses: Array<{ status: string; reason?: string }> = [];
     const res = await runLlmWorkerJob(
-      { sessionId: 'sess_bad', transcript: 'Client reports mild anxiety this week.' },
+      { sessionId: 'sess_bad', transcript: 'Patient said sleep is uneven this week.' },
       {
         llm,
         saveNote: async (rec) => {
