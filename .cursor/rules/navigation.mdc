@@ -13,12 +13,14 @@ Use `router` from `expo-router` or `<Link />`. Do not use React Navigation APIs 
 | Group | Purpose |
 |-------|---------|
 | `(auth)` | Welcome, therapist login, patient join |
-| `(patient)` | Patient waiting room / join flow |
-| `cloud` | Current live Session screens (until S0.6 route groups) |
+| `(guest)` | Trial chat placeholders |
+| `(patient)` | Patient home and later booking/session screens |
+| `(therapist)` | Therapist today and later record/session screens |
+| `cloud` | Current live Session screens until S6 |
 
 New group folders need `_layout.tsx` when they share header or tab state.
 
-Role guards: signed-in Therapists go to `/cloud/therapist`; `(patient)` requires `patient`. Unauthenticated users go to `/(auth)/welcome`.
+Role guards: signed-in Therapists go to `/(therapist)/today`; Patients go to `/(patient)/home`. Unauthenticated users go to `/(auth)/welcome`.
 
 ## Screen Structure
 Screens are thin. Root with `ThemedView` or `SafeAreaView`:

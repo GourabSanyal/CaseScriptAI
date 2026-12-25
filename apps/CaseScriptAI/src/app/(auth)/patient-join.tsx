@@ -21,7 +21,7 @@ export default function PatientJoinScreen() {
   const onSubmit = () => {
     clearError();
     const result = joinPatient({ inviteCode, displayName });
-    if (result.success) router.replace('/(patient)/waiting-room');
+    if (result.success) router.replace('/(patient)/home');
   };
 
   return (

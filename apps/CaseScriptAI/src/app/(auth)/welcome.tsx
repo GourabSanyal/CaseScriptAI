@@ -19,7 +19,7 @@ export default function WelcomeScreen() {
 
   const onTherapistDemo = () => {
     const result = continueTherapistDemo();
-    if (result.success) router.replace('/cloud/therapist');
+    if (result.success) router.replace('/(therapist)/today');
   };
 
   return (
