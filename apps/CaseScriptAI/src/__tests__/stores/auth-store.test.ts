@@ -1,4 +1,5 @@
 import { createAuthStore } from '@/stores/auth-store';
+import { homeHrefForRole } from '@/utils/home-href';
 
 import type { StateStorage } from 'zustand/middleware';
 
@@ -55,6 +56,12 @@ describe('auth-store', () => {
     expect(store.getState().session?.displayName).toBe('Ada Lovelace');
     expect(store.getState().session?.userId).toBe('db-user-1');
     expect(store.getState().lastError).toBeNull();
+  });
+
+  it('maps role to the route group home', () => {
+    expect(homeHrefForRole(null)).toBe('/(auth)/welcome');
+    expect(homeHrefForRole('therapist')).toBe('/(therapist)/today');
+    expect(homeHrefForRole('patient')).toBe('/(patient)/home');
   });
 
   it('clears session on sign out after /me 401 path', () => {

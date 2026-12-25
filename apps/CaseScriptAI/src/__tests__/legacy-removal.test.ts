@@ -76,6 +76,7 @@ describe('legacy on-device product is gone', () => {
     expect(read('src/app/index.tsx')).not.toMatch(/\(app\)\/record/);
     expect(read('src/app/(auth)/therapist-login.tsx')).not.toMatch(/\(app\)\/record/);
     expect(read('src/app/(auth)/welcome.tsx')).not.toMatch(/\(app\)\/record/);
-    expect(read('src/app/index.tsx')).toMatch(/cloud\/therapist/);
+    expect(read('src/app/index.tsx')).toMatch(/homeHrefForRole/);
+    expect(read('src/utils/home-href.ts')).toMatch(/\(therapist\)\/today/);
   });
 });
