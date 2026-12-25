@@ -14,10 +14,10 @@ describe('UI v0 Render deploy baseline', () => {
     assert.match(yaml, /yarn workspaces focus cloud-api/);
     assert.match(yaml, /yarn workspace cloud-api start/);
     assert.match(yaml, /healthCheckPath:\s*\/health/);
-    assert.match(yaml, /ENABLE_DEV_LOGIN/);
-    assert.match(yaml, /ALLOW_INSECURE_DEV_LOGIN/);
     for (const key of [
-      'AUTH_JWT_SECRET',
+      'SUPABASE_URL',
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'DATABASE_URL',
       'LIVEKIT_URL',
       'LIVEKIT_API_KEY',
       'LIVEKIT_API_SECRET',
@@ -32,7 +32,7 @@ describe('UI v0 Render deploy baseline', () => {
 
   it('.env.example lists LiveKit + R2 keys and never documents EXPO_PUBLIC secrets', () => {
     const example = readFileSync(join(here, '../../.env.example'), 'utf8');
-    assert.match(example, /AUTH_JWT_SECRET=/);
+    assert.match(example, /SUPABASE_URL=/);
     assert.match(example, /LIVEKIT_API_SECRET=/);
     assert.match(example, /RECORDING_S3_SECRET_KEY=/);
     assert.doesNotMatch(example, /EXPO_PUBLIC_LIVEKIT|EXPO_PUBLIC_AUTH_JWT|EXPO_PUBLIC_GROQ/);

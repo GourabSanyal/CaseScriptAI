@@ -1,11 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import { signAuthToken } from '../services/auth-token.js';
 import { LiveKitRealtimeProvider } from '../providers/realtime-provider.js';
-import { createCloudServer } from '../http/c1-routes.js';
+import { createCloudServer } from '../http/router.js';
+import type { AuthClaims } from '../services/auth-token.js';
 
-const SECRET = 'test-c2-jwt-secret';
+const verifyAccessToken = (token: string): AuthClaims | null => {
+  if (token === 'th') return { sub: 'th_1', role: 'therapist' };
+  if (token === 'pt') return { sub: 'pt_1', role: 'patient' };
+  return null;
+};
 
 function createMockRealtime() {
   let egressSeq = 0;
@@ -34,12 +38,12 @@ function createMockRealtime() {
 
 describe('C2 realtime token mint, server egress recording, and 10-room smoke', () => {
   it('C2.1 + C2.3 + C2.4: mints LiveKit token, starts egress on therapist join, and finalizes audio key on END', async () => {
-    const server = createCloudServer({ jwtSecret: SECRET, realtime: createMockRealtime() });
+    const server = createCloudServer({ verifyAccessToken, realtime: createMockRealtime() });
     await new Promise<void>((resolve) => server.listen(0, resolve));
     const { port } = server.address() as AddressInfo;
     const base = `http://127.0.0.1:${port}`;
-    const thToken = signAuthToken({ sub: 'th_1', role: 'therapist' }, SECRET);
-    const ptToken = signAuthToken({ sub: 'pt_1', role: 'patient' }, SECRET);
+    const thToken = 'th';
+    const ptToken = 'pt';
 
     try {
       const created = await fetch(`${base}/sessions`, {
@@ -47,12 +51,12 @@ describe('C2 realtime token mint, server egress recording, and 10-room smoke', (
         headers: { Authorization: `Bearer ${thToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ assignedPatientId: 'pt_1' }),
       });
-      const session = (await created.json()) as { id: string; inviteCode: string };
+      const session = (await created.json()) as { id: string };
 
       await fetch(`${base}/sessions/${session.id}/join`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${ptToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inviteCode: session.inviteCode }),
+        body: JSON.stringify({}),
       });
 
       const thRt = await fetch(`${base}/sessions/${session.id}/realtime-token`, {

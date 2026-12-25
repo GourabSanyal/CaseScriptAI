@@ -19,13 +19,12 @@ services:
         value: production
       - key: NODE_VERSION
         value: '20'
-      # UI v0 only — remove both before any real patient data.
-      - key: ENABLE_DEV_LOGIN
-        value: 'true'
-      - key: ALLOW_INSECURE_DEV_LOGIN
-        value: 'true'
       # Set in dashboard:
-      - key: AUTH_JWT_SECRET
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
         sync: false
       - key: LIVEKIT_URL
         sync: false
