@@ -3,6 +3,7 @@ import { Redirect, Stack } from 'expo-router';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuthStore } from '@/stores/auth-store';
+import { homeHrefForRole } from '@/utils/home-href';
 
 export default function PatientLayout() {
   const scheme = useColorScheme();
@@ -12,7 +13,7 @@ export default function PatientLayout() {
 
   if (!hasHydrated) return null;
   if (!session) return <Redirect href="/(auth)/welcome" />;
-  if (session.role !== 'patient') return <Redirect href="/cloud/therapist" />;
+  if (session.role !== 'patient') return <Redirect href={homeHrefForRole(session.role)} />;
 
   return (
     <Stack
@@ -22,6 +23,7 @@ export default function PatientLayout() {
         contentStyle: { backgroundColor: theme.background },
       }}
     >
+      <Stack.Screen name="home" />
       <Stack.Screen name="waiting-room" />
     </Stack>
   );
