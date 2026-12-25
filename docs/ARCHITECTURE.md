@@ -293,8 +293,8 @@ src/
 │   ├── auth-token.ts             ♻️ verify Supabase JWT (drop HMAC dev tokens)
 │   └── scheduler.ts              🆕 cron-like ticks: buffer expiry, purges, reminders
 └── db/
-    ├── supabase.ts               🆕 user-scoped + service clients
-    └── migrations/               ♻️ 001–003 superseded by 100+ Supabase schema
+    ├── supabase.ts               ✅ pg pool + env (user-scoped JWT client in 0.4)
+    └── migrations/               ✅ 100–104 §7.1 tables; 001–003 unused on Supabase
 ```
 
 Removed in S0/S6: `soap-prompt.ts`, `validate-structured-note.ts` (SOAP), `/dev/login`, invite codes (`session_invites`) — Sessions now come from bookings, not invites.
