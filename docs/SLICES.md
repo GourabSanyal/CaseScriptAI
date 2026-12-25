@@ -6,7 +6,9 @@
 ## Rules
 
 - One slice `IN PROGRESS` at a time; each slice on a different branch `feat/sN-<slug>` off `dev`.
-- After a slice finishes: open a PR from that slice branch into `dev`, update the PRD (GitHub issue 21) with what that slice did, and mention the PR in that PRD update.
+- This file is the source of truth for slice and sub-slice status. The PRD **Build progress** table is the overall GitHub view only: slice name, `Done` or `Not started`, and the PR link.
+- After a slice finishes, in order: mark the slice `DONE` here, open a PR from that slice branch into `dev`, then set that PRD table row to `Done` with the PR link. Do not comment progress on the PRD.
+- While a slice is underway, the PRD table may still say `Not started`. After the PR is open, this file and the PRD row must match before the next slice starts.
 - Sub-slice: set `IN PROGRESS` + test plan **before** code → `DONE` with test + impl paths **only when green**.
 - Backend tests: `apps/cloud-api/src/__tests__/` through the HTTP API with fake providers (`yarn cloud:test`). Mobile tests: `apps/CaseScriptAI/src/__tests__/` on stores with mocked services (`yarn workspace casescriptai test`). Screens: manual check on a physical Android phone.
 - If a sub-slice changes behaviour, data, routes or providers, update the matching diagram/table in `ARCHITECTURE.md` in the same commit (ARCHITECTURE §0).
@@ -66,7 +68,7 @@ Goal: one clean codebase on the new stack — Serene Clinical UI, no on-device l
 
 ### Handoff
 - Last done: Slice 0 DONE. 0.4 router + Supabase JWT. 0.5 jobs table + scheduler. 0.6 route skeletons. 0.7 SOAP removed. `yarn cloud:test`: 38 passed. `yarn workspace casescriptai test`: 25 suites / 75 tests passed.
-- Next step: Keep the Slice 0 PR from `feat/s0-foundation` into `dev` for the record, then start Slice 1 at 1.1 on `feat/s1-auth-consent`.
+- Next step: Slice 0 is `Done` on the PRD with PR #22. Start Slice 1 at 1.1 on `feat/s1-auth-consent`. After Slice 1 finishes: mark it `DONE` here, open the PR, then set the PRD Build progress row to `Done` with that PR link.
 - Gotchas: `theme.ts` imports `global.css`, which Jest can't parse — tests read it as text. Clerk + demo auth stay until S1. `/dev/login` is gone from cloud-api; the old mobile cloud client still calls it until S1. MMKV encryption still boots from `_layout`. Phone API URL must be the computer LAN IP, not `127.0.0.1`. Direct `DATABASE_URL` is IPv6-only. RLS stays off until 1.4. Role on each request comes from `profiles.role`; no profile → session routes 403. `jobs.payload` holds the STT audio key. Placeholder screens are not the Stitch source of truth.
 
 ---
