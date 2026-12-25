@@ -57,6 +57,16 @@ The on-device note-taker (`poc.tsx`, `(app)/*`, ExecuTorch) was removed in S0.2.
 
 **Never** mark `DONE` with red or missing tests. Bugfixes require an updated/added test first.
 
+**Engineering practices:**
+
+1. Each slice is developed on a different branch: `feat/sN-<slug>` off `dev`. Sub-slice tracking stays in `docs/SLICES.md`.
+2. After a slice finishes, do these steps in order:
+   1. Mark the slice `DONE` in `docs/SLICES.md`.
+   2. Open a PR from that slice branch into `dev`.
+   3. Update the collapsed **Build progress** table on PRD issue 21: set that slice to `Done` and put the PR link in the PR cell.
+3. Do not comment slice progress on the PRD. The table is the overall view. The PR holds what shipped.
+4. While a slice is underway, the PRD table may still say `Not started`. After the PR is open, the PRD row and `docs/SLICES.md` must match before the next slice starts. If they differ then, stop and fix both. `docs/SLICES.md` is the source of truth.
+
 ---
 
 ## 4. Architecture layers
