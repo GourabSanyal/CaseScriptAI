@@ -1,16 +1,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import { signAuthToken } from '../services/auth-token.js';
 import {
   canTransition,
   evaluateCompletenessGate,
   statusUiLabel,
 } from '../services/session-state-machine.js';
 import { IdempotentJobQueue } from '../services/job-queue.js';
-import { createCloudServer } from '../http/c1-routes.js';
+import { createCloudServer } from '../http/router.js';
+import type { AuthClaims } from '../services/auth-token.js';
 
-const SECRET = 'test-c3-jwt-secret';
+const verifyAccessToken = (token: string): AuthClaims | null =>
+  token === 'th' ? { sub: 'th_1', role: 'therapist' } : null;
 
 describe('C3 session lifecycle, completeness gate, queue, and status API', () => {
   it('C3.1 enforces session state machine transitions and UI labels', () => {
@@ -69,11 +70,11 @@ describe('C3 session lifecycle, completeness gate, queue, and status API', () =>
   });
 
   it('C3.2, C3.4, C3.6, C3.7 HTTP flow: backup fallback upload, status poll, and starting next session', async () => {
-    const server = createCloudServer({ jwtSecret: SECRET });
+    const server = createCloudServer({ verifyAccessToken });
     await new Promise<void>((resolve) => server.listen(0, resolve));
     const { port } = server.address() as AddressInfo;
     const base = `http://127.0.0.1:${port}`;
-    const thToken = signAuthToken({ sub: 'th_1', role: 'therapist' }, SECRET);
+    const thToken = 'th';
 
     try {
       const s1Res = await fetch(`${base}/sessions`, {

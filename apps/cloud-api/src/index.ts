@@ -1,18 +1,13 @@
 import { resolveBootConfig } from './boot-config.js';
-import { createCloudServer } from './http/c1-routes.js';
+import { createPool, requireSupabaseEnv } from './db/supabase.js';
+import { createCloudServer } from './http/router.js';
 import { realtimeFromEnv } from './providers/realtime-provider.js';
+import { verifySupabaseJwt, type UserRole } from './services/auth-token.js';
+import { IdempotentJobQueue } from './services/job-queue.js';
+import { startScheduler } from './services/scheduler.js';
 
-const port = Number(process.env.PORT ?? 3002);
 const boot = resolveBootConfig(process.env);
-
-if (boot.insecureDevLogin) {
-  console.warn(
-    '[cloud-api] WARNING: insecure dev login enabled in production (UI v0 only — remove before PHI)',
-  );
-}
-if (!process.env.AUTH_JWT_SECRET && process.env.NODE_ENV !== 'production') {
-  console.warn('[cloud-api] AUTH_JWT_SECRET not set; using an insecure dev-only secret');
-}
+const supabase = requireSupabaseEnv();
 
 let realtime;
 try {
@@ -31,13 +26,30 @@ if (!realtime) {
   );
 }
 
-const server = createCloudServer({
-  jwtSecret: boot.jwtSecret,
-  realtime: realtime ?? undefined,
-  devLogin: boot.devLogin,
+const pool = createPool(supabase.databaseUrl);
+const queue = new IdempotentJobQueue(pool);
+await queue.hydrate();
+startScheduler(async () => {
+  await queue.flush();
 });
-server.listen(port, () => {
-  console.log(
-    `[cloud-api] listening on :${port} (realtime=${realtime ? 'livekit' : 'off'}, devLogin=${boot.devLogin})`,
-  );
+
+const server = createCloudServer({
+  queue,
+  realtime: realtime ?? undefined,
+  verifyAccessToken: (token) =>
+    verifySupabaseJwt(token, {
+      supabaseUrl: supabase.supabaseUrl,
+      serviceRoleKey: supabase.serviceRoleKey,
+      lookupRole: async (userId) => {
+        const row = await pool.query<{ role: UserRole }>(
+          'SELECT role FROM profiles WHERE id = $1',
+          [userId],
+        );
+        const role = row.rows[0]?.role;
+        return role === 'therapist' || role === 'patient' ? role : null;
+      },
+    }),
+});
+server.listen(boot.port, () => {
+  console.log(`[cloud-api] listening on :${boot.port} (realtime=${realtime ? 'livekit' : 'off'})`);
 });
