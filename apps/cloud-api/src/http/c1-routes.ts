@@ -31,7 +31,6 @@ export function createCloudServer(opts: {
   store?: InMemorySessionStore;
   realtime?: RealtimeProvider;
   queue?: IdempotentJobQueue;
-  /** Dev/test-only identity shortcut. Must stay off in production (no Clerk yet). */
   devLogin?: boolean;
 }) {
   const store = opts.store ?? new InMemorySessionStore();
@@ -41,7 +40,6 @@ export function createCloudServer(opts: {
     try {
       await handleRequest(req, res);
     } catch (err) {
-      // ponytail: uncaught egress/LiveKit used to kill the free Render process → opaque 502s
       const message = err instanceof Error ? err.message : 'internal_error';
       if (!res.headersSent) sendJson(res, 500, { error: message });
     }
