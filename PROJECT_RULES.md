@@ -42,6 +42,7 @@ The on-device note-taker (`poc.tsx`, `(app)/*`, ExecuTorch) was removed in S0.2.
 - Voice Companion Chat, RAG, fine-tuning
 - iPhone, Play Store, App Store
 - Patients viewing summaries
+- Patient data copy/deletion requests (backlog #24)
 - Companion Chat for under-13s
 - LangChain / agent graphs
 - New npm dependencies without explicit need

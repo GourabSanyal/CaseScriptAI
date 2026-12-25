@@ -102,7 +102,7 @@ Every rule below is enforced **on the server** (mobile only displays). "Where" p
 | Age gate, Guardian path, under-13 block | 2–3, 19–20 | S1 |
 | Guest Trial Companion Chat (15 min, saved 24 h) | 1, 4–8 | S2 |
 | Crisis Response (anywhere, anytime) | 9–14 | S3 |
-| Google signup + 3 consents + data request by email | 15–18, 21 | S1 |
+| Google signup + 3 consents + privacy copy | 15–18 | S1 |
 | Membership purchase, balance, refund, renewal reminder | 22–28 | S4 |
 | Member Companion Chat (40 h metered) | 22, 27 | S2 |
 | Book / reschedule Slots, Record-share consent | 30–33 | S5 |
@@ -130,7 +130,7 @@ Every rule below is enforced **on the server** (mobile only displays). "Where" p
 
 ### 3.4 Out of scope (do not build)
 
-Voice chat, RAG, fine-tuning; 3/12-month plans, auto-renew; iPhone, Play/App Store; phone login; Patients viewing summaries; on-call Sessions; chat for under-13s; group sessions; non-IST time zones. The legacy on-device stack (ExecuTorch Whisper/Qwen, `poc.tsx`, `(onboarding)/model-download`, SOAP drafts) was out of scope and was removed in S0.2.
+Voice chat, RAG, fine-tuning; 3/12-month plans, auto-renew; iPhone, Play/App Store; phone login; Patients viewing summaries; on-call Sessions; chat for under-13s; group sessions; non-IST time zones; Patient data copy/deletion requests (backlog [#24](https://github.com/GourabSanyal/CaseScriptAI/issues/24)). The legacy on-device stack (ExecuTorch Whisper/Qwen, `poc.tsx`, `(onboarding)/model-download`, SOAP drafts) was out of scope and was removed in S0.2.
 
 ---
 
