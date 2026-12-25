@@ -256,13 +256,13 @@ Target layout. ✅ = exists today and is reused; 🆕 = to build; ♻️ = exist
 
 ```text
 src/
-├── index.ts                      ♻️ wire Supabase, providers, workers
+├── index.ts                      ✅ Supabase JWT verify + pool
 ├── http/
-│   ├── router.ts                 🆕 split from c1-routes; auth middleware (Supabase JWT)
+│   ├── router.ts                 ✅ health, JWT gate, 404
 │   ├── routes-chat.ts            🆕 /trial, /chat
 │   ├── routes-membership.ts      🆕 /membership, /payments, webhooks
 │   ├── routes-booking.ts         🆕 /availability, /slots, /bookings
-│   ├── routes-session.ts         ♻️ from c1-routes: /sessions/:id/{join,token,end,status}
+│   ├── routes-session.ts         ✅ join/token/end/status; invite routes removed
 │   ├── routes-record.ts          🆕 /patients/:id/record, /notes
 │   ├── routes-operator.ts        🆕 read-only views + manual actions
 │   └── webhooks.ts               🆕 LiveKit + Razorpay (signature-verified)
@@ -273,7 +273,7 @@ src/
 │   ├── membership/               🆕 plan, refund window, credits, entitlement
 │   ├── booking/                  🆕 slot generator, reschedule, reservation span
 │   ├── session/                  ♻️ state machine + drop clock + leftover
-│   ├── summary/                  🆕 chat/session templates + validator (replaces SOAP)
+│   ├── summary/                  ✅ stub prompt + validator (full templates in S7)
 │   ├── record/                   🆕 Patient Record PDF composer
 │   ├── notify/                   🆕 push + badge counts
 │   └── ai-config/                🆕 versioned prompt + word list
@@ -286,15 +286,15 @@ src/
 │   ├── storage-provider.ts       🆕 R2 get/put/delete (audio, PDFs)
 │   └── pdf-renderer.ts           🆕 server-side HTML→PDF
 ├── services/
-│   ├── job-queue.ts              ♻️ persist to `jobs` table (today in-memory)
+│   ├── job-queue.ts              ✅ persisted to `jobs`
 │   ├── stt-worker.ts             ✅
-│   ├── llm-worker.ts             ♻️ call summary module instead of soap-prompt
+│   ├── llm-worker.ts             ✅ calls summary stub
 │   ├── session-service.ts        ♻️ replace InMemorySessionStore with Supabase repo
-│   ├── auth-token.ts             ♻️ verify Supabase JWT (drop HMAC dev tokens)
-│   └── scheduler.ts              🆕 cron-like ticks: buffer expiry, purges, reminders
+│   ├── auth-token.ts             ✅ verify Supabase JWT via `/auth/v1/user`
+│   └── scheduler.ts              ✅ tick loop (buffer/purge jobs later)
 └── db/
-    ├── supabase.ts               ✅ pg pool + env (user-scoped JWT client in 0.4)
-    └── migrations/               ✅ 100–104 §7.1 tables; 001–003 unused on Supabase
+    ├── supabase.ts               ✅ pg pool + env; JWT checked via Auth `/user`
+    └── migrations/               ✅ 100–105 §7.1 tables + job queue; 001–003 unused on Supabase
 ```
 
 Removed in S0/S6: `soap-prompt.ts`, `validate-structured-note.ts` (SOAP), `/dev/login`, invite codes (`session_invites`) — Sessions now come from bookings, not invites.
@@ -511,6 +511,7 @@ erDiagram
     text ref_id
     int attempts
     text status
+    jsonb payload
   }
 ```
 
@@ -554,7 +555,7 @@ flowchart TD
   therapist --> today & hours & patients & record["patients/[id]"] & t_session["session/[id]"] & summary["summary/[id]"] & t_account[account]
 ```
 
-Today (after S0.2): `(auth)/welcome|therapist-login|patient-join|login|signup`, `(patient)/waiting-room`, `cloud/{therapist,patient,call}`. Signed-in Therapists are sent to `/cloud/therapist` until S0.6 adds the `(therapist)` group. Each later slice adds its target route group.
+Today (after S0.6): `(auth)/welcome|therapist-login|patient-join|login|signup`, `(guest)/trial-chat|trial-ended`, `(patient)/home|chat|membership|book|bookings|account|session/[id]|waiting-room`, `(therapist)/today|hours|patients|patients/[id]|session/[id]|summary/[id]|account`, plus leftover `cloud/{therapist,patient,call}` until S6. Signed-in Therapists go to `/(therapist)/today`; Patients go to `/(patient)/home`.
 
 Crisis sheet is mounted at root so it can appear over any screen, including unauthenticated ones (B2).
 

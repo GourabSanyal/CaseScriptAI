@@ -15,7 +15,7 @@
 
 | Slice | Name | Status | Depends on |
 |---|---|---|---|
-| S0 | Foundation & cleanup | IN PROGRESS | — |
+| S0 | Foundation & cleanup | DONE | — |
 | S1 | Auth, roles & consent | TODO | S0 |
 | S2 | Crisis Response | TODO | S0 |
 | S3 | Guest Trial & Companion Chat | TODO | S1, S2 |
@@ -46,7 +46,7 @@ Critical path to the first paying Patient: S0 → S1 → S2 → S3 → S4 → S5
 ---
 
 ## Slice 0: Foundation & cleanup
-Status: IN PROGRESS
+Status: DONE
 Branch: feat/s0-foundation
 Issue: —
 Depends on: —
@@ -58,15 +58,15 @@ Goal: one clean codebase on the new stack — Serene Clinical UI, no on-device l
 | 0.1 | Serene Clinical restyle of all live screens; `ApiLoader` for API actions (not chat); light motion | DONE | `src/__tests__/utils/api-loader.test.ts`, `src/__tests__/constants/theme-tokens.test.ts`, `src/__tests__/ui-design-guardrails.test.ts` | `src/components/{api-loader,secondary-button,brand-mark,gradient-button}.tsx`, `src/constants/{theme,motion}.ts` |
 | 0.2 | Remove legacy on-device product: `poc.tsx`, `explore.tsx`, `(onboarding)/*`, `(app)/*` note-taker, ExecuTorch/FFmpeg services + stores, `paywall.tsx`; drop unused deps | DONE | `src/__tests__/legacy-removal.test.ts`, `src/__tests__/ui-design-guardrails.test.ts`, `src/__tests__/h8-guardrails.test.ts` | `src/app/{_layout,index}.tsx`, `src/services/storage/boot-storage.ts`, `package.json`, `app.json` |
 | 0.3 | Supabase project (Mumbai) + schema migrations for all §7.1 tables (RLS comes in 1.4); env template | DONE | `apps/cloud-api/src/__tests__/s0-supabase-schema.test.ts` | `apps/cloud-api/src/db/migrations/100_*.sql`–`104_*.sql`, `db/supabase.ts`, `db/migrate.ts`, `.env.example` |
-| 0.4 | Split `c1-routes.ts` into `http/router.ts` + route files; auth middleware verifies Supabase JWT; remove `/dev/login` and invite codes | TODO | `router.test.ts`: 401 without JWT, 200 `/health`, unknown → 404 | `http/router.ts`, `services/auth-token.ts` |
-| 0.5 | Persist `IdempotentJobQueue` to the `jobs` table; `scheduler.ts` tick loop | TODO | existing `job-queue` tests + resume-after-restart case | `services/job-queue.ts`, `services/scheduler.ts` |
-| 0.6 | Mobile route skeleton `(auth)`, `(guest)`, `(patient)`, `(therapist)` with placeholder screens + role-based redirect in root `_layout` | TODO | `auth-store` redirect test (role → group) | `src/app/**/_layout.tsx` |
-| 0.7 | Remove SOAP (`soap-prompt.ts`, `validate-structured-note.ts`) behind a `summary` module stub so workers still compile | TODO | `llm-worker` tests updated to stub template | `modules/summary/` |
+| 0.4 | Split `c1-routes.ts` into `http/router.ts` + route files; auth middleware verifies Supabase JWT; remove `/dev/login` and invite codes | DONE | `apps/cloud-api/src/__tests__/router.test.ts` | `http/router.ts`, `http/routes-session.ts`, `services/auth-token.ts` |
+| 0.5 | Persist `IdempotentJobQueue` to the `jobs` table; `scheduler.ts` tick loop | DONE | `apps/cloud-api/src/__tests__/c3-lifecycle-queue.test.ts`, `apps/cloud-api/src/__tests__/s0-job-queue.test.ts` | `services/job-queue.ts`, `services/scheduler.ts`, `db/migrations/105_job_queue.sql` |
+| 0.6 | Mobile route skeleton `(auth)`, `(guest)`, `(patient)`, `(therapist)` with placeholder screens + role-based redirect in root `_layout` | DONE | `apps/CaseScriptAI/src/__tests__/stores/auth-store.test.ts` | `src/app/**/_layout.tsx`, `src/utils/home-href.ts`, placeholder screens |
+| 0.7 | Remove SOAP (`soap-prompt.ts`, `validate-structured-note.ts`) behind a `summary` module stub so workers still compile | DONE | `apps/cloud-api/src/__tests__/c5-llm-worker.test.ts` | `modules/summary/stub.ts`, `workers/llm-worker.ts` |
 
 ### Handoff
-- Last done: 0.3 DONE. Mumbai `hyf-dev` has §7.1 tables from `100_`–`104_*.sql`. RLS still off (1.4). `yarn cloud:test`: 39 passed. `yarn cloud:typecheck` passed.
-- Next step: 0.4 — split `c1-routes.ts` into `http/router.ts` + route files; auth middleware verifies Supabase JWT; remove `/dev/login` and invite codes. Test: `router.test.ts` 401 without JWT, 200 `/health`, unknown → 404.
-- Gotchas: `theme.ts` imports `global.css`, which Jest can't parse — tests read it as text. Clerk + demo auth stay until S1. MMKV encryption still boots from `_layout`. `react-native-aes-gcm-crypto` is kept for S9 Record cache. Machine disk was nearly full during `yarn install`; leftover native build folders live under `apps/CaseScriptAI/android` and `ios` (gitignored). `.cursor/skills/resume-slice` is a symlink to `.ai/skills/resume-slice`. The phone must call the API at the computer's LAN IP, not `127.0.0.1`. Supabase Free allows 2 projects and no branching; use one dev project and one live project. Requests go phone → `cloud-api` on Render → Supabase; Cloudflare is only R2. The 16 HereForYou Stitch screens are in `~/Downloads/stitch_casescriptai_therapist_assistant 2`, not in the repo; the repo still has the older splash/home export. Build each new screen inside its slice; do not restyle the whole app first. Direct `DATABASE_URL` (`db.<ref>.supabase.co:5432`) is IPv6-only; this Mac reached it. `createPool` needs all three Supabase env keys. Migrate applies only `1xx_*.sql`, not legacy `001`–`003`. User-scoped Supabase client waits for 0.4. Do not enable RLS until 1.4.
+- Last done: Slice 0 DONE. 0.4 router + Supabase JWT. 0.5 jobs table + scheduler. 0.6 route skeletons. 0.7 SOAP removed. `yarn cloud:test`: 38 passed. `yarn workspace casescriptai test`: 25 suites / 75 tests passed.
+- Next step: Open a PR from `feat/s0-foundation` into `dev` when asked. Then Slice 1 starts at 1.1 on `feat/s1-auth-consent`.
+- Gotchas: `theme.ts` imports `global.css`, which Jest can't parse — tests read it as text. Clerk + demo auth stay until S1. `/dev/login` is gone from cloud-api; the old mobile cloud client still calls it until S1. MMKV encryption still boots from `_layout`. Phone API URL must be the computer LAN IP, not `127.0.0.1`. Direct `DATABASE_URL` is IPv6-only. RLS stays off until 1.4. Role on each request comes from `profiles.role`; no profile → session routes 403. `jobs.payload` holds the STT audio key. Placeholder screens are not the Stitch source of truth.
 
 ---
 
