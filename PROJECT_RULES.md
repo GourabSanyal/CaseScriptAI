@@ -57,6 +57,11 @@ The on-device note-taker (`poc.tsx`, `(app)/*`, ExecuTorch) was removed in S0.2.
 
 **Never** mark `DONE` with red or missing tests. Bugfixes require an updated/added test first.
 
+**Engineering practices:**
+
+1. Each slice is developed on a different branch: `feat/sN-<slug>` off `dev`.
+2. After a slice finishes: open a PR from that slice branch into `dev`, update the PRD (GitHub issue 21) with what that slice did, and mention the PR in the PRD update for that exact slice.
+
 ---
 
 ## 4. Architecture layers

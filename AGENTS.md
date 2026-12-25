@@ -10,7 +10,7 @@ India mental-health app: Guest Trial Companion Chat, paid Membership, and licens
 2. [`docs/adr/`](docs/adr/) — product and architecture decisions
 3. GitHub PRD: `gh issue view 21` — features, flows, implementation decisions
 4. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — HLD + LLD diagrams, business decisions → implementation
-5. [`docs/SLICES.md`](docs/SLICES.md) — build order and current slice (`/resume-slice`)
+5. [`docs/SLICES.md`](docs/SLICES.md) — build order and current slice (`/resume-slice`); one branch per slice; after a slice finishes, open a PR into `dev` and record it on PRD issue 21
 6. [`PROJECT_RULES.md`](PROJECT_RULES.md) — TDD, layers, code standards, UI
 7. [`docs/OWASP_MOBILE_TOP_10.md`](docs/OWASP_MOBILE_TOP_10.md) — before auth/storage/crypto/network/logging
 

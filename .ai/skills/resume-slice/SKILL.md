@@ -37,11 +37,11 @@ The tracker doc is the only memory between chats. Never rely on chat history.
    - Exactly one slice `IN PROGRESS` → that one.
    - None → the first `TODO` slice whose every `Depends on` slice is `DONE`.
    - More than one `IN PROGRESS`, or nothing pickable → stop and ask the user.
-3. Get on its branch: `git switch feat/sN-<slug>`, or create it from `dev` if it doesn't exist. One branch per slice; all its sub-slices land there.
+3. Get on its branch: `git switch feat/sN-<slug>`, or create it from `dev` if it doesn't exist. Each slice has a different branch; all its sub-slices land there.
 4. Verify reality matches the tracker: `git log --oneline dev..HEAD`, then run the slice's tests. If the docs claim `DONE` for a sub-slice whose tests fail, set it back to `IN PROGRESS` and say so.
 5. Report to the user in five lines before coding: slice, branch, sub-slices done, sub-slices left, the next step (taken from the slice's Handoff).
 6. Work the next sub-slice with TDD per `PROJECT_RULES.md`: mark it `IN PROGRESS` with a test plan first, `DONE` with test and impl links only when tests are green. Commit after each green sub-slice.
-7. When every sub-slice is `DONE`: mark the slice `DONE`, open a PR from the slice branch into `dev`, and comment the PR link on the slice issue.
+7. When every sub-slice is `DONE`: mark the slice `DONE`, open a PR from the slice branch into `dev`, update GitHub PRD issue 21 with what that slice did, and mention the PR in that PRD update for the exact slice. Also comment the PR link on the slice issue if one is linked.
 
 ## Mode: pause (context nearly full, or user says stop)
 

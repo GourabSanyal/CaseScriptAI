@@ -19,7 +19,7 @@ Also read before implementing:
 
 Quick enforcers:
 
-- Slice: `IN PROGRESS` + test plan before code; `DONE` only when tests green
+- Slice: `IN PROGRESS` + test plan before code; `DONE` only when tests green; each slice on its own branch; after a slice finishes, open a PR into `dev`, update PRD issue 21, and mention that PR in the PRD update for that slice
 - Layers: `app/` → `stores/` → `services/` — no native/provider calls from screens
 - No PHI in logs; provider secrets only on server / env
 - No LangChain; STT/LLM behind adapters
