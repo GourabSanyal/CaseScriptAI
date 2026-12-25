@@ -108,7 +108,7 @@ export class InMemorySessionStore {
     sessionId: string;
     patientId: string;
     role: UserRole;
-    inviteCode: string;
+    inviteCode?: string;
     nowMs?: number;
   }): ServiceResult<{ session: CloudSession; idempotent: boolean }> {
     if (input.role !== 'patient') {
@@ -127,16 +127,7 @@ export class InMemorySessionStore {
     if (session.assignedPatientId && session.assignedPatientId !== input.patientId) {
       return { ok: false, code: 'wrong_patient', status: 403 };
     }
-    if (session.inviteCode !== input.inviteCode.trim().toUpperCase()) {
-      return { ok: false, code: 'invalid_invite', status: 403 };
-    }
-    if (session.inviteRevokedAt !== null) {
-      return { ok: false, code: 'invite_revoked', status: 410 };
-    }
     const now = input.nowMs ?? Date.now();
-    if (now > session.inviteExpiresAt) {
-      return { ok: false, code: 'invite_expired', status: 410 };
-    }
 
     session.patientId = input.patientId;
     session.status = 'live';
