@@ -34,6 +34,9 @@ export const saveProfile = async (input: {
         displayName: input.displayName,
       }),
     });
+    if (res.status === 409) {
+      return { success: false, error: 'This Google account is already registered with a different role.' };
+    }
     if (!res.ok) return { success: false, error: `profile_failed_${res.status}` };
     return { success: true, data: (await res.json()) as ProfileResponse };
   } catch {
