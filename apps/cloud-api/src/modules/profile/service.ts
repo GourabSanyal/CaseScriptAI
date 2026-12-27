@@ -39,5 +39,6 @@ export const saveProfile = async (repo: ProfileRepo, input: ProfileInput): Promi
     guardianId: input.guardianId ?? null,
     displayName: input.displayName?.trim() || '',
   });
+  if (!profile) return { ok: false, status: 409, code: 'role_locked' };
   return { ok: true, data: profile };
 };

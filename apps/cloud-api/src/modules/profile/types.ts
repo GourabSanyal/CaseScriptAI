@@ -11,5 +11,6 @@ export type Profile = {
 
 export type ProfileRepo = {
   get: (id: string) => Promise<Profile | null>;
-  upsert: (profile: Profile) => Promise<Profile>;
+  /** Returns null when the profile already exists with a different role. */
+  upsert: (profile: Profile) => Promise<Profile | null>;
 };

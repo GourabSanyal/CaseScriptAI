@@ -30,13 +30,13 @@ export const createPgProfiles = (pool: DbPool): ProfileRepo => ({
       `INSERT INTO profiles (id, role, age_band, guardian_id, display_name)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (id) DO UPDATE SET
-         role = EXCLUDED.role,
          age_band = EXCLUDED.age_band,
          guardian_id = EXCLUDED.guardian_id,
          display_name = EXCLUDED.display_name
+       WHERE profiles.role = EXCLUDED.role
        RETURNING id, role, age_band, guardian_id, display_name`,
       [profile.id, profile.role, profile.ageBand, profile.guardianId, profile.displayName],
     );
-    return map(result.rows[0]);
+    return result.rows[0] ? map(result.rows[0]) : null;
   },
 });
