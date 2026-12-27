@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { loadEnvFile, createPool } from '../db/supabase.js';
 import { runMigrations } from '../db/migrate.js';
+import { createPgProfiles } from '../modules/profile/pg.js';
 
 loadEnvFile();
 const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
@@ -71,6 +72,22 @@ describe('S1.4 RLS access', { skip: !hasDatabaseUrl }, () => {
           client.release();
         }
       };
+
+      const denied = { code: '42501' };
+      await assert.rejects(asUser(patientB, `UPDATE profiles SET role = 'therapist' WHERE id = '${patientB}'`), denied);
+      await assert.rejects(asUser(patientB, `DELETE FROM profiles WHERE id = '${patientB}'`), denied);
+      const newUser = randomUUID();
+      await assert.rejects(
+        asUser(newUser, `INSERT INTO profiles (id, role, display_name) VALUES ('${newUser}', 'operator', 'X')`),
+        denied,
+      );
+      const ownProfile = await asUser(patientB, `SELECT role FROM profiles WHERE id = '${patientB}'`);
+      assert.equal(ownProfile.rows[0]?.role, 'patient');
+
+      const repo = createPgProfiles(pool);
+      const saved = { id: patientB, ageBand: '18_plus', guardianId: null, displayName: 'PB' } as const;
+      assert.equal(await repo.upsert({ ...saved, role: 'guardian' }), null);
+      assert.equal((await repo.upsert({ ...saved, role: 'patient' }))?.role, 'patient');
 
       const aChats = await asUser(therapistA, `SELECT id FROM chats WHERE id = '${chatId}'`);
       assert.equal(aChats.rowCount, 0);

@@ -525,7 +525,7 @@ erDiagram
 
 | Table | Patient (self / Guardian of) | Therapist | Operator | Server jobs |
 |---|---|---|---|---|
-| profiles | read/update own | read own Patients | read id/role only | all |
+| profiles | read own; writes only through `POST /profile`, role fixed at signup | read own Patients | read id/role only | all |
 | consents | read/write own | read own Patients | ✗ | all |
 | chats, chat_messages | read/write own | read (treating) | ✗ | all |
 | crisis_events | ✗ | read (treating) | count only (view) | all |
@@ -594,8 +594,7 @@ All routes JSON; auth = `Authorization: Bearer <Supabase JWT>` unless marked. Er
 | `POST /trial/start` | public (device hash) | create/resume Trial | once per device (B5) |
 | `POST /trial/message` | public (device hash) | Guest chat turn | crisis first; 900 s cap; under-13 rejected |
 | `POST /trial/claim` | patient | attach guest chat at signup | within 24 h (B6) |
-| `POST /profile` | auth | role, age band, guardian link | B7 · ✅ S1.2 |
-
+| `POST /profile` | auth | role (fixed at signup, change → 409 `role_locked`), age band, guardian link | B7 · ✅ S1.2 |
 | `GET /consents` | patient/guardian | read 3 consents | B9 · ✅ S1.5 |
 | `PUT /consents` | patient/guardian | set 3 consents | B9 · ✅ S1.5 |
 | `POST /chat/message` | patient | Member chat turn | crisis → entitlement → LLM; meter (B12, B16) |
