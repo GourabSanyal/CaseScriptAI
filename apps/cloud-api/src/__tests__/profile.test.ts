@@ -63,6 +63,24 @@ describe('S1.2 POST /profile', () => {
     });
   });
 
+  it('keeps the signup role: same role can save again, a different role is refused', async () => {
+    await withServer('doc@clinic.com', async (base) => {
+      const save = (body: object) =>
+        fetch(`${base}/profile`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer good', 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      assert.equal((await save({ role: 'patient', ageBand: '18_plus' })).status, 200);
+      assert.equal((await save({ role: 'patient', ageBand: '18_plus', displayName: 'Ada' })).status, 200);
+      for (const role of ['guardian', 'therapist']) {
+        const res = await save({ role, ageBand: '18_plus' });
+        assert.equal(res.status, 409);
+        assert.deepEqual(await res.json(), { error: 'role_locked' });
+      }
+    });
+  });
+
   it('rejects a minor profile with no Guardian', async () => {
     await withServer('teen@example.com', async (base) => {
       const res = await fetch(`${base}/profile`, {
