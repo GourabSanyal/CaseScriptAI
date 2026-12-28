@@ -19,7 +19,7 @@ Mental-health support for India: Guest Trial Companion Chat, paid Membership, an
 
 ## Run it locally
 
-Three parts run on your computer: Supabase (login and database, in Docker), our API (`apps/cloud-api`), and the Android app (`apps/CaseScriptAI`). No hosted account is needed except a free Google OAuth client for sign-in.
+Three parts run on your computer: Supabase (login and database, with or without Docker), our API (`apps/cloud-api`), and the Android app (`apps/CaseScriptAI`). No hosted account is needed except a free Google OAuth client for sign-in.
 
 The app is still being built. [`docs/SLICES.md`](docs/SLICES.md) shows which features work today.
 
@@ -28,8 +28,8 @@ The app is still being built. [`docs/SLICES.md`](docs/SLICES.md) shows which fea
 ### What you need
 
 - Node 20 (see `.nvmrc`)
-- Docker Desktop, or OrbStack on macOS
 - [Supabase CLI](https://supabase.com/docs/guides/local-development): `brew install supabase/tap/supabase` on macOS
+- Docker Desktop or OrbStack, only if you choose the Docker option in step 3
 - JDK 17 and Android Studio with the Android SDK, with `ANDROID_HOME` set and `adb` on your `PATH`
 - An Android phone with USB debugging on, or an Android emulator
 
@@ -55,7 +55,7 @@ Keep the client ID and secret for the next step. If your Google app is in testin
 
 ### 3. Start Supabase
 
-Start Docker first. Keep the Supabase folder outside this repo so its settings and secrets are never committed:
+Keep the Supabase folder outside this repo so its settings and secrets are never committed:
 
 ```bash
 mkdir ~/hereforyou-supabase
@@ -84,14 +84,33 @@ In `~/hereforyou-supabase/supabase/config.jsonc`, find these keys inside `"auth"
 }
 ```
 
-Then start it. The first run downloads several Docker images.
+Now choose **one** way to start it. Both use the same ports, so the rest of the guide is the same, but each keeps its own data.
+
+**Option A: without Docker.** Smaller download. Works on Apple silicon Macs and on Linux. Supabase calls this mode experimental, so its commands may change.
+
+In the same `config.jsonc`, add this line inside the existing `"experimental"` block:
+
+```jsonc
+"stack": { "enabled": true },
+```
+
+Then start only the parts this app uses:
+
+```bash
+supabase start --runtime native --exclude realtime,storage,functions,studio,mail,analytics
+```
+
+**Option B: with Docker.** Works on macOS, Windows and Linux, and includes a web page for browsing the database at <http://127.0.0.1:54323>. The first run downloads several large images. Start Docker, then:
 
 ```bash
 supabase start
-supabase status   # prints the URL and keys used in step 4
 ```
 
-You can browse the local database at <http://127.0.0.1:54323>.
+With either option, this prints the URL and keys you need in step 4:
+
+```bash
+supabase status
+```
 
 ### 4. Fill in the two `.env` files
 
@@ -109,10 +128,11 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:54322/postgres
 SUPABASE_URL=http://127.0.0.1:54321
 SUPABASE_SERVICE_ROLE_KEY=<secret key from supabase status>
 THERAPIST_EMAILS=<Google email to test as a Therapist>
+RECORDING_S3_REGION=
 ```
 
 - `DATABASE_URL` must say `localhost`, not `127.0.0.1`. The API turns SSL off only for `localhost`, and local Supabase has no SSL.
-- Leave every `LIVEKIT_*` and `RECORDING_S3_*` value as it is in the example. Calls stay off without them.
+- Leave every `LIVEKIT_*` and `RECORDING_S3_*` value empty. The example file sets `RECORDING_S3_REGION=auto`, so clear it, or the API will not start. Calls stay off without these values.
 
 `apps/CaseScriptAI/.env`:
 
@@ -161,7 +181,7 @@ yarn workspace casescriptai lint
 
 ### Stop
 
-Press `Ctrl+C` in the API and app terminals. Then, in `~/hereforyou-supabase`, run `supabase stop`. Your local data is kept for next time.
+Press `Ctrl+C` in the API and app terminals. Then, in `~/hereforyou-supabase`, run `supabase stop`. Your local data is kept for next time. To start again, use the same `supabase start` command you chose in step 3.
 
 ### If something goes wrong
 
@@ -169,9 +189,10 @@ Press `Ctrl+C` in the API and app terminals. Then, in `~/hereforyou-supabase`, r
 |---|---|
 | `adb devices` is empty | `adb kill-server && adb start-server`, then reconnect the phone |
 | `The server does not support SSL connections` | Use `localhost` in `DATABASE_URL` |
+| `LiveKit/R2 env incomplete` when the API starts | Clear `RECORDING_S3_REGION` in `apps/cloud-api/.env` |
 | Welcome buttons stay disabled | The app cannot reach the API. Check that `yarn cloud:dev` is running, then run the `adb reverse` lines again |
 | Google shows `redirect_uri_mismatch` | The redirect URI in Google must match step 2 exactly |
-| Google sign-in does not return to the app | Check `additional_redirect_urls` in step 3, then `supabase stop` and `supabase start` |
+| Google sign-in does not return to the app | Check `additional_redirect_urls` in step 3, then run `supabase stop` and start it again |
 | Changes to the app `.env` are ignored | Stop Metro and run `yarn workspace casescriptai start -c` |
 
 ## Contributing
