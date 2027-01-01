@@ -1,4 +1,5 @@
 import {
+  finishGoogleRedirect,
   parseAuthRedirect,
   restoreSession,
   signInWithGoogle,
@@ -28,6 +29,20 @@ describe('auth-service', () => {
       accessToken: 'jwt-1',
       refreshToken: 'ref-1',
     });
+  });
+
+  it('finishes sign-in when the app opens the Google return link', async () => {
+    const result = await finishGoogleRedirect(
+      'hereforyou://auth/callback#access_token=jwt-2&refresh_token=ref-2',
+      {
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon',
+        fetchUser: async () => ({ id: 'user-2', email: 'bea@example.com' }),
+      },
+    );
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.token).toBe('jwt-2');
+    expect(mockMemory.get('hereforyou.auth.session')).toContain('jwt-2');
   });
 
   it('stores the session in secure storage after Google sign-in', async () => {
