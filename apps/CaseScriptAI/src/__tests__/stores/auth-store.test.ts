@@ -16,6 +16,7 @@ const mockService = (overrides: Partial<AuthService> = {}): AuthService => ({
   signInWithGoogle: async () => ({ success: true, data: session }),
   restoreSession: async () => ({ success: true, data: session }),
   signOut: async () => undefined,
+  finishGoogleRedirect: async () => ({ success: true, data: session }),
   ...overrides,
 });
 
@@ -52,6 +53,19 @@ describe('auth-store', () => {
     expect(result.success).toBe(false);
     expect(store.getState().session).toBeNull();
     expect(store.getState().lastError).toBe('google_cancelled');
+  });
+
+  it('stores the session from the Google return link', async () => {
+    const store = createAuthStore(
+      mockService({
+        finishGoogleRedirect: async () => ({ success: true, data: session }),
+      }),
+    );
+    const result = await store
+      .getState()
+      .finishGoogleRedirect('hereforyou://auth/callback#access_token=jwt');
+    expect(result.success).toBe(true);
+    expect(store.getState().session?.userId).toBe('user-1');
   });
 
   it('maps role to the route group home', () => {
